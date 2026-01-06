@@ -1,0 +1,165 @@
+import { useState, useEffect } from "react"
+import { ArrowLeft, MapPin, Clock, DollarSign, Briefcase, Star, CheckCircle, MessageCircle, Heart } from "lucide-react"
+import { Link, useParams } from "react-router-dom"
+import { jobApi } from "../api/job.api"
+
+const JobDetail = () => {
+  const { id } = useParams()
+  const [isFavorite, setIsFavorite] = useState(false)
+  const [job, setJob] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    const fetchJob = async () => {
+      try {
+        const res = await jobApi.getJobById(id)
+        setJob(res.data)
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchJob()
+  }, [id])
+
+  // โหลดรายการโปรดจาก localStorage เมื่อ component mount
+  useEffect(() => {
+    const savedFavorites = localStorage.getItem("favoriteJobs")
+    if (savedFavorites) {
+      const parsed = JSON.parse(savedFavorites)
+      setIsFavorite(parsed.some((job) => job.id === id))
+    }
+  }, [id])
+
+
+  const toggleFavorite = () => {
+    const savedFavorites = localStorage.getItem("favoriteJobs")
+    let favorites = savedFavorites ? JSON.parse(savedFavorites) : []
+    if (isFavorite) {
+      favorites = favorites.filter((job) => job.id !== id)
+    } else {
+      favorites.push({ id: job.id, title: job.title, company: job.company })
+    }
+    localStorage.setItem("favoriteJobs", JSON.stringify(favorites))
+    setIsFavorite(!isFavorite)
+  }
+  
+  if (loading) {
+    return <div className="text-center py-24 text-slate-500">กำลังโหลดข้อมูล...</div>
+  }
+
+  if (error) {
+    return <div className="text-center py-24 text-red-600 font-semibold">{error}</div>
+  }
+
+  if (!job) return null
+
+  return (
+    <div className="flex flex-col flex-1 min-h-screen bg-slate-50">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* Back */}
+        <Link to="/" className="inline-flex items-center gap-2 text-indigo-600 font-semibold hover:underline mb-6">
+          <ArrowLeft size={18} /> กลับไปหน้ารวมงาน
+        </Link>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Left: Job Content */}
+          <section className="lg:col-span-2 space-y-8">
+            {/* Header */}
+            <div className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm">
+              <div className="flex items-start justify-between gap-6">
+                <div className="flex-1">
+                  <h1 className="text-3xl font-extrabold text-slate-800 mb-3">{job.title}</h1>
+                  <div className="flex items-center gap-3 text-slate-500 text-sm">
+                    <span className="flex items-center gap-1">
+                      <Star size={14} className="text-yellow-400 fill-yellow-400" /> {job.company}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock size={14} /> {job.type}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <MapPin size={14} /> {job.location}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <button onClick={toggleFavorite} className={`p-2 rounded-full transition-colors ${isFavorite ? "bg-red-100 text-red-600 hover:bg-red-200" : "bg-gray-100 text-gray-400 hover:bg-gray-200 hover:text-red-500"}`} title={isFavorite ? "ลบออกจากรายการโปรด" : "เพิ่มเข้าไปในรายการโปรด"}>
+                    <Heart size={20} className={isFavorite ? "fill-current" : ""} />
+                  </button>
+                  <span className="px-4 py-1.5 rounded-full bg-rose-100 text-rose-600 text-sm font-bold">URGENT</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Job Description */}
+            <div className="bg-white rounded-3xl border border-gray-100 p-8">
+              <h2 className="text-xl font-bold text-slate-800 mb-4">รายละเอียดงาน</h2>
+              <p className="text-slate-600 leading-relaxed">{job.description}</p>
+            </div>
+
+            {/* Responsibilities */}
+            <div className="bg-white rounded-3xl border border-gray-100 p-8">
+              <h2 className="text-xl font-bold text-slate-800 mb-4">ความรับผิดชอบ</h2>
+              <ul className="space-y-3">
+                {["ออกแบบและพัฒนา UI", "เขียนโค้ดด้วย React", "ปรับ Responsive", "ส่งงานตาม Timeline"].map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-3 text-slate-600">
+                    <CheckCircle size={18} className="text-green-500 mt-0.5" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Skills */}
+            <div className="bg-white rounded-3xl border border-gray-100 p-8">
+              <h2 className="text-xl font-bold text-slate-800 mb-4">ทักษะที่ต้องการ</h2>
+              <div className="flex flex-wrap gap-3">
+                {job.tags?.map((skill) => (
+                  <span key={skill} className="px-4 py-1.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold text-sm">
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Right: Sidebar */}
+          <aside className="space-y-6">
+            {/* Salary */}
+            <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
+              <div className="flex items-center gap-3 mb-4">
+                <DollarSign size={22} className="text-indigo-600" />
+                <span className="text-2xl font-extrabold text-slate-800">{job.rate}</span>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <Link to={`/job/${id}/apply`} className="bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 transition-colors flex items-center justify-center gap-2">
+                  สมัครงานนี้
+                </Link>
+                <Link to="/chat" className="bg-slate-100 text-slate-700 py-3 rounded-xl font-bold hover:bg-slate-200 transition-colors flex items-center justify-center gap-2">
+                  <MessageCircle size={18} />
+                  แชท
+                </Link>
+              </div>
+            </div>
+
+            {/* Company Info */}
+            <div className="bg-white rounded-3xl border border-gray-100 p-6">
+              <h3 className="font-bold text-slate-800 mb-4">ข้อมูลบริษัท</h3>
+              <div className="flex items-center gap-3 mb-2">
+                <Briefcase size={18} className="text-indigo-600" />
+                <span className="font-semibold">{job.company}</span>
+              </div>
+              <p className="text-slate-600 text-sm">{job.companyInfo}</p>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  )
+}
+
+export default JobDetail

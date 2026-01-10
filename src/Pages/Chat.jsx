@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Search, Send, Paperclip, MoreVertical, ArrowLeft, Info } from "lucide-react";
 import { Link } from "react-router-dom";
-import Navbar from "../Components/Navbar";
 
 const Chat = () => {
   const [selectedChat, setSelectedChat] = useState(1);

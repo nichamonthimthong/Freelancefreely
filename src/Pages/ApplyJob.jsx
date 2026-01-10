@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { ArrowLeft, Upload, FileText, DollarSign, Calendar, CheckCircle, X, AlertCircle } from "lucide-react"
 import { Link, useParams, useNavigate } from "react-router-dom"
-import { jobApi } from "../api/job.api"
+import api from "../api/axios"
 
 const ApplyJob = () => {
   const { id } = useParams()
@@ -25,7 +25,7 @@ const ApplyJob = () => {
   useEffect(() => {
     const fetchJob = async () => {
       try {
-        const res = await jobApi.getJobById(id)
+        const res = await api.get(`/jobs/${id}`)
         setJobData(res.data)
       } catch (err) {
         setError(err.response?.data?.message || "ไม่พบงานนี้")
@@ -97,7 +97,7 @@ const ApplyJob = () => {
         if (v) form.append(k, v)
       })
 
-      await jobApi.applyJob(id, form)
+      await api.post(`/jobs/${id}/apply`, form)
 
       setShowSuccess(true)
       setTimeout(() => navigate(`/job/${id}`), 2000)

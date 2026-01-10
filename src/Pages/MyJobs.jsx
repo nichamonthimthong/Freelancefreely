@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Briefcase, Clock, DollarSign, CheckCircle, XCircle, AlertCircle, Search, Filter, TrendingUp } from "lucide-react";
-import Navbar from "../Components/Navbar";
+import { ArrowLeft, Briefcase, Clock, DollarSign, CheckCircle, AlertCircle, Search, Filter, TrendingUp } from "lucide-react";
 
 const MyJobs = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -83,8 +82,7 @@ const MyJobs = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar />
+    <div className="min-h-screen bg-slate-50 flex flex-1">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Back Button */}
         <Link

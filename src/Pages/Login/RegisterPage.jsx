@@ -2,8 +2,8 @@ import { useState } from "react"
 import { User, Mail, Lock, Phone, CreditCard, MapPin, Briefcase, CheckCircle, ArrowRight } from "lucide-react"
 import { Link } from "react-router-dom"
 import Input from "../../Components/Input"
-import axios from "axios"
 import { useNavigate } from "react-router-dom"
+import api from "../../api/axios"
 
 /* ---------------- Success Modal ---------------- */
 const SuccessModal = ({ isOpen, onClose }) => {
@@ -113,7 +113,7 @@ export default function RegisterPage() {
 
     try {
       setLoading(true)
-      await axios.post("http://localhost:5000/api/auth/register", payload)
+      await api.post("/auth/register", payload)
       setSuccess(true)
       navigate("/login")
     } catch (err) {

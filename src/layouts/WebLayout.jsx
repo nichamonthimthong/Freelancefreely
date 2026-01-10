@@ -2,6 +2,7 @@ import { Outlet } from "react-router-dom"
 import Navbar from "../Components/Navbar"
 
 export default function WebLayout() {
+  
   return (
     <div className="min-h-screen bg-slate-900 font-['Prompt',sans-serif]">
       <Navbar />

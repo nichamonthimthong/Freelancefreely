@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Settings as SettingsIcon, Bell, Lock, Shield, User } from "lucide-react";
 import Navbar from "../../Components/Navbar";
+import BackButton from "../../Components/Button/BackButton";
 
 const Settings = () => {
   const [activeTab, setActiveTab] = useState("notifications");
@@ -19,14 +20,8 @@ const Settings = () => {
 
   return (
     <div className="flex flex-1 min-h-screen bg-slate-50">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Back Button */}
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-indigo-600 font-semibold hover:underline mb-6"
-        >
-          <ArrowLeft size={18} /> กลับไปหน้าหลัก
-        </Link>
+      <main className="max-w-7xl mx-auto px-4 py-10 w-full">
+        <BackButton />
 
         {/* Header */}
         <div className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm mb-8">

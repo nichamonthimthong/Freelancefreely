@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { Mail, Send, ArrowLeft, CheckCircle } from "lucide-react"
 import { Link } from "react-router-dom"
-import axios from "axios"
 import Input from "../../Components/Input"
+import api from "../../api/axios"
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("")
@@ -22,10 +22,7 @@ const ForgotPassword = () => {
       setLoading(true)
       setError("")
 
-      await axios.post("http://localhost:5000/api/auth/forgot-password", {
-        email,
-      })
-
+      await api.post("/auth/forgot-password", { email })
       setSuccess(true)
     } catch {
       // 🔐 ไม่โชว์ error จริง
@@ -42,12 +39,8 @@ const ForgotPassword = () => {
         <div className="mx-auto w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center mb-4 text-indigo-600">
           <Send size={22} />
         </div>
-        <h2 className="text-3xl font-extrabold text-slate-900 mb-2">
-          ลืมรหัสผ่าน
-        </h2>
-        <p className="text-slate-500 text-sm">
-          กรอกอีเมลเพื่อรับลิงก์ตั้งรหัสผ่านใหม่
-        </p>
+        <h2 className="text-3xl font-extrabold text-slate-900 mb-2">ลืมรหัสผ่าน</h2>
+        <p className="text-slate-500 text-sm">กรอกอีเมลเพื่อรับลิงก์ตั้งรหัสผ่านใหม่</p>
       </div>
 
       <div className="px-8 pb-8">
@@ -76,10 +69,7 @@ const ForgotPassword = () => {
               {loading ? "กำลังส่งลิงก์..." : "ส่งลิงก์รีเซ็ตรหัสผ่าน"}
             </button>
 
-            <Link
-              to="/login"
-              className="flex items-center justify-center gap-2 text-sm text-slate-500 hover:text-indigo-600"
-            >
+            <Link to="/login" className="flex items-center justify-center gap-2 text-sm text-slate-500 hover:text-indigo-600">
               <ArrowLeft size={16} />
               กลับไปหน้าเข้าสู่ระบบ
             </Link>
@@ -90,15 +80,9 @@ const ForgotPassword = () => {
               <CheckCircle size={22} />
             </div>
 
-            <p className="text-slate-700 text-sm">
-              ถ้ามีอีเมลนี้ในระบบ  
-              เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ไปให้แล้ว
-            </p>
+            <p className="text-slate-700 text-sm">ถ้ามีอีเมลนี้ในระบบ เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ไปให้แล้ว</p>
 
-            <Link
-              to="/login"
-              className="inline-block mt-4 font-bold text-indigo-600 hover:text-indigo-500"
-            >
+            <Link to="/login" className="inline-block mt-4 font-bold text-indigo-600 hover:text-indigo-500">
               กลับไปหน้าเข้าสู่ระบบ
             </Link>
           </div>

@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { Mail, Lock, LogIn, AlertCircle } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"
-import axios from "axios"
 import Input from "../../Components/Input"
+import api from "../../api/axios"
 
 const LoginPage = () => {
   const navigate = useNavigate()
@@ -39,10 +39,7 @@ const LoginPage = () => {
     try {
       setLoading(true)
 
-      const res = await axios.post(
-        "http://localhost:5000/api/auth/login",
-        formData
-      )
+      const res = await api.post("/auth/login", formData)
 
       localStorage.setItem("token", res.data.token)
       localStorage.setItem("user", JSON.stringify(res.data.user))
@@ -67,12 +64,8 @@ const LoginPage = () => {
         <div className="mx-auto w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center mb-4 text-indigo-600">
           <LogIn size={24} />
         </div>
-        <h2 className="text-3xl font-extrabold text-slate-900 mb-2">
-          ยินดีต้อนรับ
-        </h2>
-        <p className="text-slate-500 text-sm">
-          เข้าสู่ระบบเพื่อจัดการงานของคุณ
-        </p>
+        <h2 className="text-3xl font-extrabold text-slate-900 mb-2">ยินดีต้อนรับ</h2>
+        <p className="text-slate-500 text-sm">เข้าสู่ระบบเพื่อจัดการงานของคุณ</p>
       </div>
 
       {/* Form */}
@@ -86,33 +79,13 @@ const LoginPage = () => {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          <Input
-            label="อีเมล"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            icon={Mail}
-            error={errors.email}
-            placeholder="name@example.com"
-          />
+          <Input label="อีเมล" name="email" value={formData.email} onChange={handleChange} icon={Mail} error={errors.email} placeholder="name@example.com" />
 
-          <Input
-            label="รหัสผ่าน"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            icon={Lock}
-            error={errors.password}
-            placeholder="••••••••"
-            passwordToggle
-          />
+          <Input label="รหัสผ่าน" name="password" value={formData.password} onChange={handleChange} icon={Lock} error={errors.password} placeholder="••••••••" passwordToggle />
 
           {/* Forgot Password */}
           <div className="flex justify-end">
-            <Link
-              to="/forgot-password"
-              className="text-xs font-medium text-indigo-600 hover:underline"
-            >
+            <Link to="/forgot-password" className="text-xs font-medium text-indigo-600 hover:underline">
               ลืมรหัสผ่าน?
             </Link>
           </div>
@@ -132,10 +105,7 @@ const LoginPage = () => {
         <div className="mt-6 text-center">
           <p className="text-sm text-slate-500">
             ยังไม่มีบัญชี?{" "}
-            <Link
-              to="/register"
-              className="font-bold text-indigo-600 hover:text-indigo-500"
-            >
+            <Link to="/register" className="font-bold text-indigo-600 hover:text-indigo-500">
               สมัครสมาชิกฟรี
             </Link>
           </p>

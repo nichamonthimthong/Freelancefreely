@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react"
 import { Search, MapPin, User, Filter, DollarSign, Clock, ChevronDown, Star, Menu, X, Award, Briefcase } from "lucide-react"
 import api from "../api/axios"
-import { useNavigate } from "react-router-dom"
+import { FreelancerCard } from "../Components/Card"
 
 // --- Mock Data ---
 const freelancerCategories = [
@@ -13,76 +13,6 @@ const freelancerCategories = [
   { name: "UI/UX Designer", count: 56 },
 ]
 
-// --- Components ---
-
-const FreelancerCard = ({ freelancer }) => {
-  const navigate = useNavigate()
-
-  return (
-    <div
-      onClick={() => navigate(`/job/${freelancer.id}`)}
-      className="bg-white rounded-3xl overflow-hidden border border-gray-100
-                    hover:shadow-2xl hover:shadow-indigo-100/60
-                    transition-all cursor-pointer group"
-    >
-      {/* Banner */}
-      <div className="relative h-44 overflow-hidden rounded-t-3xl">
-        <img src={freelancer.banner} alt={freelancer.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-
-        {freelancer.available && <div className="absolute top-4 right-4 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">พร้อมทำงาน</div>}
-      </div>
-
-      {/* Content */}
-      <div className="-mt-8 relative z-10">
-        <div
-          className="
-          bg-white
-          rounded-t-[28px]
-          px-5 pt-4 pb-2
-          border-t border-gray-100
-          shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.15)]
-        "
-        >
-          {/* Header */}
-          <div className="flex items-center gap-4 mb-3">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white flex items-center justify-center text-lg font-bold">{freelancer.avatar}</div>
-
-            <div className="flex-1">
-              <h3 className="font-medium text-lg text-slate-800">{freelancer.name}</h3>
-              <p className="text-sm text-slate-500">{freelancer.title}</p>
-            </div>
-          </div>
-
-          {/* Stats */}
-          <div className="flex items-center gap-4 text-sm text-slate-600">
-            <div className="flex items-center gap-1">
-              <Star size={14} className="text-yellow-400 fill-yellow-400" />
-              <span>{freelancer.rating}</span>
-            </div>
-
-            <div className="flex items-center gap-1">
-              <Award size={14} />
-              <span>{freelancer.completedJobs} งาน</span>
-            </div>
-
-            <div className="flex items-center gap-1">
-              <Clock size={14} />
-              <span>{freelancer.experience}</span>
-            </div>
-          </div>
-
-          {/* Rate */}
-          <div className="flex justify-end mt-8">
-            <div className="flex items-center gap-2 text-indigo-600 text-sm font-medium">
-              <span className=" text-slate-500 ">เริ่มต้น:</span>
-              <span>{freelancer.rate}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
 
 const FilterSection = ({ selectedCategories, selectedLocations, onCategoryChange, onLocationChange, onClearFilters, onApplyFilters }) => {
   const locations = ["กรุงเทพมหานคร", "เชียงใหม่", "ชลบุรี", "Remote"]
@@ -135,7 +65,7 @@ const FilterSection = ({ selectedCategories, selectedLocations, onCategoryChange
 }
 
 const HeroSection = () => (
-  <div className="bg-slate-950 text-white relative overflow-hidden border-b border-indigo-900/50">
+  <div className="bg-slate-950 text-white relative overflow-hidden border-b border-indigo-900/50 min-h-[670px]">
     {/* Background Mesh/Gradient Effect */}
     <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(ellipse at center, #1E3A8A 0%, transparent 80%)" }}></div>
     <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-indigo-900/60 to-transparent pointer-events-none"></div>
@@ -281,7 +211,7 @@ const Main = () => {
 
       <HeroSection />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-4 py-14">
+      <main className="max-w-7xl mx-2 sm:mx-auto px-4 sm:px-6 lg:px-4 py-14">
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Sidebar - Desktop */}
           <aside className="lg:w-[300px] hidden lg:block flex-shrink-0 lg:pr-4">

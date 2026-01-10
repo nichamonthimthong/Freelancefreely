@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom"
-import { Briefcase , User, LogOut, Settings, MessageCircleMore } from "lucide-react"
+import { Briefcase , User, LogOut, Settings, MessageCircleMore, Heart } from "lucide-react"
 import { useState, useRef, useEffect } from "react"
 
 const Navbar = () => {
@@ -84,14 +84,11 @@ const Navbar = () => {
                     </div>
 
                     <div className="py-1 px-2 space-y-1">
-                      <Link to="/profile" onClick={() => setOpenProfile(false)} className="flex items-center gap-2 px-4 py-2 hover:bg-slate-800 rounded-md">
+                      <Link to="/myprofile" onClick={() => setOpenProfile(false)} className="flex items-center gap-2 px-4 py-2 hover:bg-slate-800 rounded-md">
                         <User size={15} /> โปรไฟล์
                       </Link>
-                      <Link to="/freelancerprofile" onClick={() => setOpenProfile(false)} className="flex items-center gap-2 px-4 py-2 hover:bg-slate-800 rounded-md">
+                      <Link to="" onClick={() => setOpenProfile(false)} className="flex items-center gap-2 px-4 py-2 hover:bg-slate-800 rounded-md">
                         <User size={15} /> โปรไฟล์ฟรีแลนซ์
-                      </Link>
-                      <Link to="/favorites" onClick={() => setOpenProfile(false)} className="flex items-center gap-2 px-4 py-2 hover:bg-slate-800 rounded-md">
-                        <Briefcase size={15} /> งานที่ชื่นชอบ
                       </Link>
 
                       <Link to="/settings" onClick={() => setOpenProfile(false)} className="flex items-center gap-2 px-4 py-2 hover:bg-slate-800 rounded-md">

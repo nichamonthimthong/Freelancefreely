@@ -55,6 +55,7 @@ api.interceptors.response.use(
     if (status === 403) { alert("คุณไม่มีสิทธิ์เข้าถึงข้อมูลนี้") }
     if (status === 404) { console.warn("ไม่พบข้อมูลหรือ API") }
     if (status >= 500) { alert("Server มีปัญหา กรุณาลองใหม่ภายหลัง") }
+    if (status === 400) { console.log(error?.response?.data) }
 
     return Promise.reject(error)
   }

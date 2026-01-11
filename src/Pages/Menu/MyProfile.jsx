@@ -72,7 +72,7 @@ useEffect(() => {
     const fetchJobs = async () => {
       try {
         const [myJobRes, favRes, favFreelancerRes] = await Promise.all([
-          api.get("/jobs?status=open"),
+          api.get("/jobs/me"),
           // api.get("/jobs/favorite"),
           // api.get("/freelancers/favorite"),
         ])

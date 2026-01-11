@@ -204,19 +204,19 @@ export const SectionCard = ({ title, icon: Icon, children, tab = [], className =
 export const ApplicantCard = ({ applicant, canAccept, jobId, onAccept }) => {
   const accept = async () => {
     await api.post(`/jobs/${jobId}/applicants/${applicant.user._id}/accept`)
-    onAccept()
+    onAccept
   }
 
   return (
     <div className="bg-white rounded-xl border p-4">
       <div className="flex justify-between items-start">
-        <div>
+        {/* <div>
           <div className="font-semibold">{applicant.user.name}</div>
           <div className="text-sm text-gray-500">
             เสนอราคา: ฿{applicant.price}
           </div>
-        </div>
-
+        </div> */}
+        <ProfileCard userId={applicant.user} />
         {canAccept && applicant.status === "pending" && (
           <button
             onClick={accept}

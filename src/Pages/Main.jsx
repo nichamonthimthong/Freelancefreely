@@ -211,7 +211,7 @@ const Main = () => {
 
       <HeroSection />
 
-      <main className="max-w-7xl mx-2 sm:mx-auto px-4 sm:px-6 lg:px-4 py-14">
+      <main className="max-w-7xl mx-2 sm:mx-20 md:32 lg:mx-40 px-4 sm:px-6 lg:px-4 py-14">
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Sidebar - Desktop */}
           <aside className="lg:w-[300px] hidden lg:block flex-shrink-0 lg:pr-4">
@@ -234,7 +234,7 @@ const Main = () => {
           )}
 
           {/* Main Content */}
-          <section className="flex-grow">
+          <section className="flex-grow min-h-[600px]">
             {/* Controls & Sorting */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
               <div>
@@ -286,9 +286,9 @@ const Main = () => {
             )}
 
             {/* Pagination / Load More */}
-            <div className="mt-12 text-center">
+            {/* <div className="mt-12 text-center">
               <button className="px-10 py-3 bg-white border border-gray-200 text-slate-600 font-bold rounded-full hover:bg-indigo-600 hover:text-white transition-all shadow-lg hover:shadow-indigo-300/50 transform hover:scale-[1.01]">โหลดเพิ่มเติม</button>
-            </div>
+            </div> */}
           </section>
         </div>
       </main>

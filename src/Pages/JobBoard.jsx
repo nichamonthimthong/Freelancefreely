@@ -29,15 +29,15 @@ const HeroSection = ({ searchKeyword, setSearchKeyword, selectedType, setSelecte
             <option value="DevOps & Cloud">DevOps & Cloud</option>
             <option value="UI/UX Designer">UI/UX Designer</option>
           </select>
-          <select value={selectedProvince} onChange={(e) => setSelectedProvince(e.target.value)} className="w-full md:flex-[1] bg-white rounded-full px-4 py-3 text-gray-800 focus:outline-none">
+          {/* <select value={selectedProvince} onChange={(e) => setSelectedProvince(e.target.value)} className="w-full md:flex-[1] bg-white rounded-full px-4 py-3 text-gray-800 focus:outline-none">
             <option value="">จังหวัด</option>
-          </select>
+          </select> */}
           <div className="flex gap-2 w-full md:w-auto">
             <button onClick={onSearch} className="flex-1 md:flex-none bg-slate-900 text-white px-6 py-3 rounded-full hover:bg-slate-800 transition">
               ค้นหา
             </button>
             <button onClick={onReset} className="flex-1 md:flex-none border border-white text-white px-6 py-3 rounded-full hover:bg-white/10 transition">
-              Reset
+              ล้าง
             </button>
           </div>
         </div>
@@ -101,11 +101,10 @@ const PostJobModal = ({ onClose }) => {
               <option value="Fixed Price">Fixed Price</option>
               <option value="Daily">Daily</option>
             </select>
-
             <input name="businessType" onChange={handleChange} placeholder="ประเภทธุรกิจ" className="w-full border rounded-xl px-4 py-3" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <input name="tags" onChange={handleTagChange} placeholder="Skill tags (React, Node, UI)" className="w-full border rounded-xl px-4 py-3" />
+            {/* <input name="tags" onChange={handleTagChange} placeholder="Skill tags (React, Node, UI)" className="w-full border rounded-xl px-4 py-3" /> */}
             <input name="rate" type="number" onChange={handleChange} placeholder="เรท / งบประมาณ - บาท" className="w-full border rounded-xl px-4 py-3" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -210,10 +209,10 @@ const App = () => {
       />
       {isPostModalOpen && <PostJobModal onClose={() => setIsPostModalOpen(false)} />}
 
-      <main className=" mx-2 sm:mx-16 px-4 sm:px-6 lg:px-24 py-14">
+      <main className=" mx-2 sm:mx-16 px-4 sm:px-6 lg:px-24 py-14 pb-36">
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Main Content */}
-          <section className="flex-grow">
+          <section className="flex-grow min-h-[400px]">
             {/* Controls & Sorting */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
               <div>
@@ -263,9 +262,9 @@ const App = () => {
             )}
 
             {/* Load More */}
-            <div className="mt-12 text-center">
+            {/* <div className="mt-12 text-center">
               <button className="px-10 py-3 bg-white border border-gray-200 text-slate-600 font-bold rounded-full hover:bg-indigo-600 hover:text-white transition-all shadow-lg hover:shadow-indigo-300/50 transform hover:scale-[1.01]">โหลดเพิ่มเติม</button>
-            </div>
+            </div> */}
           </section>
         </div>
       </main>

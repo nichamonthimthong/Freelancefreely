@@ -43,6 +43,7 @@ const LoginPage = () => {
 
       localStorage.setItem("token", res.data.token)
       localStorage.setItem("user", JSON.stringify(res.data.user))
+      localStorage.setItem("profilePic", JSON.stringify(res.data.profilePic))
       navigate("/")
     } catch (err) {
       const data = err.response?.data

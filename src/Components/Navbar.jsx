@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom"
-import { Briefcase , User, LogOut, Settings, MessageCircleMore, Heart } from "lucide-react"
+import { Briefcase, User, LogOut, Settings, MessageCircleMore, Heart } from "lucide-react"
 import { useState, useRef, useEffect } from "react"
 
 const Navbar = () => {
@@ -8,6 +8,7 @@ const Navbar = () => {
   const dropdownRef = useRef(null)
 
   const user = JSON.parse(localStorage.getItem("user"))
+  // const profilePic = JSON.parse(localStorage.getItem("profilePic")) || ''
 
   const handleLogout = () => {
     setOpenProfile(false)
@@ -71,8 +72,8 @@ const Navbar = () => {
                   <MessageCircleMore size={20} />
                 </Link>
                 {/* Avatar */}
-                <button onClick={() => setOpenProfile(!openProfile)} className="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center hover:bg-indigo-500">
-                  <User size={18} />
+                <button onClick={() => setOpenProfile(!openProfile)} className="w-9 h-9 rounded-full overflow-hidden bg-indigo-600 flex items-center justify-center hover:bg-indigo-500">
+                  {user?.profilePicture ? <img src={profilePic} alt="profile" className="w-full h-full object-cover" /> : <User size={18} className="text-white" />}
                 </button>
 
                 {/* Dropdown */}

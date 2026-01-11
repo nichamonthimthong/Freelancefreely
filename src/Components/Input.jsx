@@ -14,20 +14,7 @@ const normalStyle = `
   border-slate-200 focus:border-indigo-500 focus:ring-indigo-200 hover:border-slate-300
 `
 
-export default function Input({
-  as = "input",
-  label,
-  name,
-  value,
-  onChange,
-  type = "text",
-  placeholder,
-  icon: Icon,
-  error,
-  options = [],
-  rows = 3,
-  passwordToggle = false,
-}) {
+export default function Input({ as = "input", label, name, value, onChange, type = "text", placeholder, icon: Icon, error, options = [], rows = 3, passwordToggle = false }) {
   const [showPassword, setShowPassword] = useState(false)
 
   /* ---------- RADIO ---------- */
@@ -38,14 +25,7 @@ export default function Input({
         <div className="flex gap-4">
           {options.map((opt) => (
             <label key={opt.value} className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name={name}
-                value={opt.value}
-                checked={value === opt.value}
-                onChange={onChange}
-                className="w-4 h-4 text-indigo-600 focus:ring-indigo-500"
-              />
+              <input type="radio" name={name} value={opt.value} checked={value === opt.value} onChange={onChange} className="w-4 h-4 text-indigo-600 focus:ring-indigo-500" />
               <span className="text-sm text-slate-700">{opt.label}</span>
             </label>
           ))}
@@ -75,34 +55,15 @@ export default function Input({
       <div className="relative group">
         {Icon && (
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Icon
-              className={`h-5 w-5 ${
-                error
-                  ? "text-red-400"
-                  : "text-slate-400 group-focus-within:text-indigo-500"
-              }`}
-            />
+            <Icon className={`h-5 w-5 ${error ? "text-red-400" : "text-slate-400 group-focus-within:text-indigo-500"}`} />
           </div>
         )}
 
         {/* INPUT */}
-        {as === "input" && (
-          <input
-            {...commonProps}
-            type={
-              passwordToggle
-                ? showPassword
-                  ? "text"
-                  : "password"
-                : type
-            }
-          />
-        )}
+        {as === "input" && <input {...commonProps} type={passwordToggle ? (showPassword ? "text" : "password") : type} />}
 
         {/* TEXTAREA */}
-        {as === "textarea" && (
-          <textarea {...commonProps} rows={rows} className={`${commonProps.className} resize-none`} />
-        )}
+        {as === "textarea" && <textarea {...commonProps} rows={rows} className={`${commonProps.className} resize-none`} />}
 
         {/* SELECT */}
         {as === "select" && (
@@ -118,11 +79,7 @@ export default function Input({
 
         {/* PASSWORD TOGGLE */}
         {passwordToggle && (
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
-          >
+          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         )}
@@ -140,7 +97,6 @@ const ErrorText = ({ error }) => (
     {error}
   </p>
 )
-
 
 // How to Use:
 
@@ -191,4 +147,3 @@ const ErrorText = ({ error }) => (
 //     { value: "inactive", label: "ไม่ใช้งาน" },
 //   ]}
 // />
-

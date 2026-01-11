@@ -16,19 +16,16 @@ export const JobCard = ({ job }) => (
 
       <div className="flex-grow">
         <h3 className="text-xl font-extrabold text-slate-800 mb-2 group-hover:text-indigo-600 transition-colors line-clamp-2">{job.title}</h3>
-
         <p className="text-slate-500 text-sm mb-4 flex items-center gap-1 font-medium">
           <Star size={14} className="text-yellow-400 fill-yellow-400" />
           {job.company}
         </p>
-
         <div className="bg-indigo-50/70 px-4 py-2.5 rounded-xl mb-4 font-bold text-lg border border-indigo-100 text-slate-900">
           <div className="flex items-center gap-2">
             <DollarSign size={20} className="text-indigo-600" />
             {job.rate}
           </div>
         </div>
-
         <div className="flex items-center gap-3 text-sm text-slate-600">
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 text-cyan-700 font-semibold">
             <Clock size={14} />
@@ -36,7 +33,6 @@ export const JobCard = ({ job }) => (
           </div>
         </div>
       </div>
-
       {/* Tags */}
       <div className="pt-5 border-t border-gray-50 mt-auto">
         <div className="flex flex-wrap gap-2">
@@ -125,13 +121,8 @@ export const FreelancerCard = ({ freelancer }) => {
 }
 
 export const ReviewCard = ({ review }) => {
-  review = {
-    avatar: "JS",
-    name: "John Smith",
-    date: "June 15, 2024",
-    rating: 4,
-    comment: "Great work! Delivered on time and exceeded expectations. Highly recommend working with John for any web development projects.",
-  }
+  if(!review) return
+
   return (
     <div className="flex flex-col justify-between  bg-white rounded-3xl p-6 shadow-sm">
       <div className="flex justify-between">
@@ -139,7 +130,7 @@ export const ReviewCard = ({ review }) => {
           <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-500 text-white flex items-center justify-center text-lg font-bold">{review.avatar}</div>
           <div>
             <h4 className="font-bold text-slate-800">{review.name}</h4>
-            <p className="text-sm text-slate-500">{review.date}</p>
+            <p className="text-sm text-slate-500">{review.createDate}</p>
           </div>
         </div>
         <div className="flex items-center gap-1 mb-3">
@@ -205,6 +196,47 @@ export const SectionCard = ({ title, icon: Icon, children, tab = [], className =
       )}
       <div className={`space-y-6 ${overflow ? "overflow-y-auto" : ""}`}>{typeof children === "function" ? children(activeTab) : children}</div>
       {/* <div className="space-y-6">{children}</div> */}
+    </div>
+  )
+}
+
+
+export const ApplicantCard = ({ applicant, canAccept, jobId, onAccept }) => {
+  const accept = async () => {
+    await api.post(`/jobs/${jobId}/applicants/${applicant.user._id}/accept`)
+    onAccept()
+  }
+
+  return (
+    <div className="bg-white rounded-xl border p-4">
+      <div className="flex justify-between items-start">
+        <div>
+          <div className="font-semibold">{applicant.user.name}</div>
+          <div className="text-sm text-gray-500">
+            เสนอราคา: ฿{applicant.price}
+          </div>
+        </div>
+
+        {canAccept && applicant.status === "pending" && (
+          <button
+            onClick={accept}
+            className="bg-green-600 text-white px-3 py-1 rounded-lg text-sm"
+          >
+            จ้างงาน
+          </button>
+        )}
+      </div>
+
+      <p className="text-sm text-gray-600 mt-2">
+        {applicant.message}
+      </p>
+
+      {applicant.status !== "pending" && (
+        <div className="mt-2 text-xs font-semibold">
+          {applicant.status === "accepted" && "✔ รับทำงานแล้ว"}
+          {applicant.status === "rejected" && "✖ ไม่ได้รับเลือก"}
+        </div>
+      )}
     </div>
   )
 }

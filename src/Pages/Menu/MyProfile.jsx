@@ -1,11 +1,36 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import {  Mail, Phone, MapPin, Calendar, Briefcase, Edit2, Save, X, Award, FileText, Globe, Settings, Heart } from "lucide-react"
+import { Mail, Phone, MapPin, Calendar, Briefcase, Edit2, Save, X, Award, FileText, Globe, Settings, Heart } from "lucide-react"
 import api from "../../api/axios"
 import BackButton from "../../Components/Button/BackButton"
 import { FreelancerCard, JobCard, ReviewCard, SectionCard } from "../../Components/Card"
+import { formatPhone } from "../../utils/Format"
 
 const inputBase = "w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+
+const review = [
+  {
+    avatar: "JS",
+    name: "John Smith",
+    createDate: "June 15, 2024",
+    rating: 4,
+    comment: "Great work! Delivered on time and exceeded expectations. Highly recommend working with John for any web development projects.",
+  },
+  {
+    avatar: "JS",
+    name: "John Smith",
+    createDate: "June 15, 2024",
+    rating: 4,
+    comment: "Great work! Delivered on time and exceeded expectations. Highly recommend working with John for any web development projects.",
+  },
+  {
+    avatar: "JS",
+    name: "John Smith",
+    createDate: "June 15, 2024",
+    rating: 4,
+    comment: "Great work! Delivered on time and exceeded expectations. Highly recommend working with John for any web development projects.",
+  },
+]
 
 const Profile = () => {
   const [isEditing, setIsEditing] = useState(false)
@@ -24,10 +49,24 @@ const Profile = () => {
     { label: "คะแนน", value: "4.9", icon: Star },
     { label: "วันที่เข้าร่วม", value: profileData?.joinDate || "-", icon: Calendar },
     { label: "ประสบการณ์", value: profileData?.experience || "-", icon: Briefcase },
-
-    // <Info icon={Calendar} label="วันที่เข้าร่วม" value={profileData.joinDate} />
-    // <Info icon={Briefcase} label="ประสบการณ์" value={profileData.experience} />
   ]
+
+  const [freelancerReviews, setFreelancerReviews] = useState([])
+  const [employerReviews, setEmployerReviews] = useState([])
+
+useEffect(() => {
+  const fetchReview = async () => {
+    try {
+    const res = await api.get("/reviews/me")
+    setFreelancerReviews(res.data.freelancerReviews)
+    setEmployerReviews(res.data.employerReviews)
+  } catch (err) {
+        console.error("Fetch review failed", err)
+  }
+  }
+  fetchReview()
+}, [freelancerReviews,employerReviews])
+
 
   useEffect(() => {
     const fetchJobs = async () => {
@@ -55,6 +94,7 @@ const Profile = () => {
             day: "numeric",
           }),
         }
+        localStorage.setItem("profilePic", JSON.stringify(res.data.profilePicture))
         setProfileData(data)
         setOriginalData(data)
       } catch (err) {
@@ -81,14 +121,6 @@ const Profile = () => {
   const handleCancel = () => {
     setProfileData(originalData)
     setIsEditing(false)
-  }
-
-  const formatPhone = (value = "") => {
-    const digits = value.replace(/\D/g, "").slice(0, 10)
-
-    if (digits.length <= 3) return digits
-    if (digits.length <= 6) return `${digits.slice(0, 3)}-${digits.slice(3)}`
-    return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`
   }
 
   return (
@@ -274,16 +306,18 @@ const Profile = () => {
               className="h-[300px]"
               overflow={true}
               tab={[
-                { label: "รีวิวจากผู้ว่าจ้าง", key: "profile" },
-                { label: "รีวิวจากฟรีแลนซ์", key: "setting" },
+                { label: "รีวิวจากผู้ว่าจ้าง", key: "employer" },
+                { label: "รีวิวจากฟรีแลนซ์", key: "freelancer" },
               ]}
             >
               {(activeTab) => (
-                <>
-                  {activeTab === "profile" && <ReviewCard />}
-                  {activeTab === "setting" && <ReviewCard />}
-                </>
+                <div className="space-y-4">
+                  {activeTab === "employer" && review.map((review) => <ReviewCard key={review._id} review={review} />)}
+
+                  {activeTab === "freelancer" && freelancerReviews.map((review) => <ReviewCard key={review._id} review={review} />)}
+                </div>
               )}
+              
             </SectionCard>
           </div>
         </div>
@@ -291,7 +325,6 @@ const Profile = () => {
     </div>
   )
 }
-
 
 const Field = ({ icon: Icon, label, children }) => (
   <div className="flex gap-4">

@@ -61,9 +61,9 @@ const PostJobModal = ({ onClose }) => {
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
-  const handleTagChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value.split(",").map((s) => s.trim()) })
-  }
+  // const handleTagChange = (e) => {
+  //   setForm({ ...form, [e.target.name]: e.target.value.split(",").map((s) => s.trim()) })
+  // }
 
   const handleSubmit = async () => {
     const payload = {
@@ -139,18 +139,18 @@ const App = () => {
   const [selectedProvince, setSelectedProvince] = useState("")
   const [sortBy, setSortBy] = useState("latest")
 
-  useEffect(() => {
-    const fetchJobs = async () => {
-      try {
-        const res = await api.get("/jobs?status=open")
-        setJobs(res.data)
-        setFilteredJobs(res.data)
-      } catch (err) {
-        console.error("Failed to fetch jobs", err)
-      } finally {
-        // setLoading(false);
-      }
+  const fetchJobs = async () => {
+    try {
+      const res = await api.get("/jobs?status=open")
+      setJobs(res.data)
+      setFilteredJobs(res.data)
+    } catch (err) {
+      console.error("Failed to fetch jobs", err)
+    } finally {
+      // setLoading(false);
     }
+  }
+  useEffect(() => {
     fetchJobs()
   }, [])
   useEffect(() => {
@@ -207,7 +207,13 @@ const App = () => {
         onSearch={handleSearch}
         onReset={handleResetSearch}
       />
-      {isPostModalOpen && <PostJobModal onClose={() => setIsPostModalOpen(false)} />}
+      {isPostModalOpen && (
+        <PostJobModal
+          onClose={() => {
+            setIsPostModalOpen(false), fetchJobs()
+          }}
+        />
+      )}
 
       <main className=" mx-2 sm:mx-16 px-4 sm:px-6 lg:px-24 py-14 pb-36">
         <div className="flex flex-col lg:flex-row gap-6">

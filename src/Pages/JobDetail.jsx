@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
-import { ArrowLeft, MapPin, Clock, DollarSign, Briefcase, Star, CheckCircle, MessageCircle, Heart, Circle, Section, Type, TypeIcon } from "lucide-react"
-import { Link, useParams } from "react-router-dom"
+import { DollarSign, MessageCircle, Heart, Circle } from "lucide-react"
+import { Link, useNavigate, useParams } from "react-router-dom"
 import api from "../api/axios"
 import BackButton from "../Components/Button/BackButton"
 import { ApplicantCard, ProfileCard, SectionCard } from "../Components/Card"
@@ -41,6 +41,7 @@ const JobDetail = () => {
   const [job, setJob] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const navigate = useNavigate()
 
   const [openApplyModal, setOpenApplyModal] = useState(false)
 
@@ -78,11 +79,30 @@ const JobDetail = () => {
     setIsFavorite(!isFavorite)
   }
 
-  if (loading) { return <div className="text-center py-24 text-slate-500">กำลังโหลดข้อมูล...</div> }
-  if (error) { return <div className="text-center py-24 text-red-600 font-semibold">{error}</div> }
+  if (loading) {
+    return <div className="text-center py-24 text-slate-500">กำลังโหลดข้อมูล...</div>
+  }
+  if (error) {
+    return <div className="text-center py-24 text-red-600 font-semibold">{error}</div>
+  }
   if (!job) return null
 
   const fetchApplicants = () => {
+    fetchJob()
+  }
+
+  const handleDeleteJob = async () => {
+    if (!confirm("ต้องการลบประกาศนี้หรือไม่?")) return
+
+    await api.delete(`/jobs/${id}`)
+    alert("ลบประกาศเรียบร้อย")
+    navigate("/jobboard")
+  }
+
+  const handleFinishJob = async () => {
+    if (!confirm("ยืนยันจบงานนี้?")) return
+
+    await api.post(`/jobs/${id}/finish`)
     fetchJob()
   }
 
@@ -108,7 +128,7 @@ const JobDetail = () => {
                     </span> */}
                     <div className="flex flex-row gap-2">
                       <Circle className="text-amber-500" size={20} />
-                      <text>{job.type}</text>
+                      <p>{job.type}</p>
                     </div>
                   </div>
                 </div>
@@ -124,7 +144,7 @@ const JobDetail = () => {
 
             <div className="bg-white rounded-3xl border border-gray-100 p-8 min-h-[300px] text-lg">
               <h2 className="font-bold text-slate-800 mb-4">รายละเอียดงาน</h2>
-              <p className="text-slate-600 leading-relaxed text-sm">{job.description}</p>
+              <p className="text-slate-600 leading-relaxed text-sm whitespace-pre-line">{job.description}</p>
             </div>
 
             {/* <div className="bg-white rounded-3xl border border-gray-100 p-8">
@@ -181,12 +201,34 @@ const JobDetail = () => {
                 <DollarSign size={22} className="text-indigo-600" />
                 <span className="text-2xl font-extrabold text-slate-800">{job.rate}</span>
               </div>
+              {job.isOwner && (
+                <div className="space-y-3">
+                  {job.canAccept && (
+                    <button onClick={handleDeleteJob} className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold">
+                      ลบประกาศ
+                    </button>
+                  )}
+
+                  {!job.canApply && !job.completed && (
+                    <button onClick={handleFinishJob} className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-bold">
+                      จบงาน
+                    </button>
+                  )}
+                </div>
+              )}
               {job.canApply && !job.isOwner && !job.hasApplied && (
                 <div className="grid grid-cols-2 gap-3">
                   <button onClick={() => setOpenApplyModal(true)} className="bg-indigo-600 text-white py-3 rounded-xl font-bold">
                     สนใจงานนี้
                   </button>
-                  {openApplyModal && <ApplyModal jobId={id} onClose={() => {setOpenApplyModal(false), fetchJob()}} />}
+                  {openApplyModal && (
+                    <ApplyModal
+                      jobId={id}
+                      onClose={() => {
+                        setOpenApplyModal(false), fetchJob()
+                      }}
+                    />
+                  )}
                   <Link to="/chat" className="bg-slate-100 text-slate-700 py-3 rounded-xl font-bold hover:bg-slate-200 transition-colors flex items-center justify-center gap-2">
                     <MessageCircle size={18} />
                     แชท
@@ -194,6 +236,7 @@ const JobDetail = () => {
                 </div>
               )}
               {job.hasApplied && <div className="text-sm text-gray-500 text-center">คุณได้ส่งข้อเสนองานนี้แล้ว</div>}
+              {job.completed && <div className="text-sm text-gray-500 text-center">completed</div>}
             </div>
 
             {/* Company Info

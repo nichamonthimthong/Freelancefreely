@@ -39,7 +39,7 @@ const Navbar = () => {
               <div className="bg-indigo-600 p-2 rounded-xl rotate-12">
                 <Briefcase size={20} />
               </div>
-              <span className="text-2xl font-extrabold bg-clip-text text-transparent hidden bg-gradient-to-r from-indigo-400 to-cyan-400 md:block">FreelanceDevHub</span>
+              <span className="text-2xl font-extrabold bg-clip-text text-transparent hidden bg-gradient-to-r from-indigo-400 to-cyan-400 md:block">freelancefreely</span>
             </div>
           </Link>
 

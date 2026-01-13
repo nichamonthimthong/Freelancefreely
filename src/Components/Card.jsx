@@ -203,12 +203,12 @@ export const SectionCard = ({ title, icon: Icon, children, tab = [], className =
 
 export const ApplicantCard = ({ applicant, canAccept, jobId, onAccept }) => {
   const accept = async () => {
-    await api.post(`/jobs/${jobId}/applicants/${applicant.user._id}/accept`)
+    await api.post(`/jobs/${jobId}/accept/${applicant.user}`)
     onAccept
   }
 
   return (
-    <div className="bg-white rounded-xl border p-4">
+    <div className="bg-white rounded-xl border p-4 mt-2">
       <div className="flex justify-between items-start">
         {/* <div>
           <div className="font-semibold">{applicant.user.name}</div>

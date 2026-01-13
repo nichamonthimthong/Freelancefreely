@@ -5,6 +5,7 @@ import api from "../api/axios"
 import BackButton from "../Components/Button/BackButton"
 import { ApplicantCard, ProfileCard, SectionCard } from "../Components/Card"
 import { FormatDate, formatRelativeTime } from "../utils/Format"
+import ReviewModal from "../Components/ReviewModal"
 
 const ApplyModal = ({ jobId, onClose, onSuccess }) => {
   const [message, setMessage] = useState("")
@@ -12,7 +13,7 @@ const ApplyModal = ({ jobId, onClose, onSuccess }) => {
 
   const submit = async () => {
     await api.post(`/jobs/${jobId}/apply`, { message })
-    onSuccess()
+    if (onSuccess) onSuccess()
     onClose()
   }
   return (
@@ -44,6 +45,7 @@ const JobDetail = () => {
   const navigate = useNavigate()
 
   const [openApplyModal, setOpenApplyModal] = useState(false)
+  const [openReviewModal, setOpenReviewModal] = useState(false)
 
   const fetchJob = async () => {
     try {
@@ -79,12 +81,8 @@ const JobDetail = () => {
     setIsFavorite(!isFavorite)
   }
 
-  if (loading) {
-    return <div className="text-center py-24 text-slate-500">กำลังโหลดข้อมูล...</div>
-  }
-  if (error) {
-    return <div className="text-center py-24 text-red-600 font-semibold">{error}</div>
-  }
+  if (loading) return <div className="text-center py-24 text-slate-500">กำลังโหลดข้อมูล...</div>
+  if (error) return <div className="text-center py-24 text-red-600 font-semibold">{error}</div>
   if (!job) return null
 
   const fetchApplicants = () => {
@@ -97,13 +95,6 @@ const JobDetail = () => {
     await api.delete(`/jobs/${id}`)
     alert("ลบประกาศเรียบร้อย")
     navigate("/jobboard")
-  }
-
-  const handleFinishJob = async () => {
-    if (!confirm("ยืนยันจบงานนี้?")) return
-
-    await api.post(`/jobs/${id}/finish`)
-    fetchJob()
   }
 
   return (
@@ -162,16 +153,6 @@ const JobDetail = () => {
 
           {/* Right: Sidebar */}
           <aside className="space-y-6">
-            {/* <div className="bg-white rounded-3xl border border-gray-100 p-8">
-              <h2 className="text-xl font-bold text-slate-800 mb-4">ทักษะที่ต้องการ</h2>
-              <div className="flex flex-wrap gap-3">
-                {job.tags?.map((skill) => (
-                  <span key={skill} className="px-4 py-1.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold text-sm">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div> */}
             <SectionCard>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex flex-col text-black">
@@ -185,16 +166,6 @@ const JobDetail = () => {
                   <text className="px-1 text-gray-600 text-sm">{formatRelativeTime(job.endAt)}</text>
                 </div>
               </div>
-              {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex flex-col text-black">
-                  <text className="p-1">ส่งมอบงานภายใน</text>
-                  <text className="p-1 text-gray-600">{job.endDate || '-'}</text>
-                </div>
-                <div className="flex flex-col ">
-                  <text className="p-1">งบประมาณ</text>
-                  <text className="p-1 text-gray-600">฿{job.rate || '-'}</text>
-                </div>
-              </div> */}
             </SectionCard>
             <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
               <div className="flex items-center gap-3 mb-4">
@@ -210,9 +181,15 @@ const JobDetail = () => {
                   )}
 
                   {!job.canApply && !job.completed && (
-                    <button onClick={handleFinishJob} className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-bold">
+                    <div className="gap-2">
+                      <ProfileCard userId={job.acceptedFreelancer} />
+                      <button onClick={() => setOpenReviewModal(true)} className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-bold">
                       จบงาน
                     </button>
+                    </div>
+                  )}
+                  {openReviewModal && (
+                    <ReviewModal jobId={id} freelancerId={job.acceptedFreelancer} onClose={() => {setOpenReviewModal(false)}} onSuccess={fetchJob} />
                   )}
                 </div>
               )}
@@ -225,7 +202,8 @@ const JobDetail = () => {
                     <ApplyModal
                       jobId={id}
                       onClose={() => {
-                        setOpenApplyModal(false), fetchJob()
+                        setOpenApplyModal(false)
+                        fetchJob()
                       }}
                     />
                   )}

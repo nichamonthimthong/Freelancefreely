@@ -1,8 +1,6 @@
 import axios from "axios"
 import { loadingStore } from "../stores/loadingstore"
 
-
-
 const api = axios.create({
   // baseURL: "http://localhost:5000/api",
   baseURL: "https://api-freelancedevhub.vercel.app/api",
@@ -25,7 +23,6 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 )
 
-
 api.interceptors.response.use(
   (response) => {
     requestCount--
@@ -35,27 +32,49 @@ api.interceptors.response.use(
   (error) => {
     requestCount--
     if (requestCount === 0) loadingStore.hide()
-      
-      if (!error.response) {
-        alert("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้")
-        return Promise.reject(error)
-      }
 
-      const status = error.response.status
-      // if (error.response?.status === 401) {
-      //   alert("Session หมดอายุ กรุณาเข้าสู่ระบบใหม่")
-      //   localStorage.removeItem("token")
-      //   window.location.href = "/login"
-      // }
-    if (status === 401) {
-      alert("Session หมดอายุ กรุณาเข้าสู่ระบบใหม่")
-      localStorage.removeItem("token")
-      window.location.href = "/login"
+    if (!error.response) {
+      alert("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้")
+      return Promise.reject(error)
     }
-    if (status === 403) { alert("คุณไม่มีสิทธิ์เข้าถึงข้อมูลนี้") }
-    if (status === 404) { console.warn("ไม่พบข้อมูลหรือ API") }
-    if (status >= 500) { alert("Server มีปัญหา กรุณาลองใหม่ภายหลัง") }
-    if (status === 400) { console.log(error?.response?.data) }
+
+    const status = error.response.status
+    const data = error.response.data
+    
+    // if (status === 401) {
+    //   if (data.code === "INVALID_CREDENTIALS") { 
+    //     console.warn(data.message || "login faile")
+    //   } else {
+    //   console.warn(data.message || '')
+    //   alert("Session หมดอายุ กรุณาเข้าสู่ระบบใหม่")
+    //   localStorage.removeItem("token")
+    //   window.location.href = "/login"
+    //   }
+    // }
+    if (status === 401) {
+      const isLoginApi = error.config?.url?.includes("/login")
+
+      if (isLoginApi) {
+        console.warn(data.message || "Login failed")
+      } else {
+        alert("Session หมดอายุ กรุณาเข้าสู่ระบบใหม่")
+        localStorage.removeItem("token")
+        window.location.href = "/login"
+      }
+    }
+
+    if (status === 403) {
+      alert("คุณไม่มีสิทธิ์เข้าถึงข้อมูลนี้")
+    }
+    if (status === 404) {
+      console.warn("ไม่พบข้อมูลหรือ API")
+    }
+    if (status >= 500) {
+      alert("Server มีปัญหา กรุณาลองใหม่ภายหลัง")
+    }
+    if (status === 400) {
+      console.log(error?.response?.data)
+    }
 
     return Promise.reject(error)
   }

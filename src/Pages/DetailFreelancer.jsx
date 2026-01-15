@@ -140,10 +140,10 @@ const DetailFreelancer = () => {
             <div className="bg-white rounded-3xl border border-gray-100 p-6">
               <h3 className="font-bold text-slate-800 mb-4">รีวิว</h3>
               <div className="flex items-center gap-3 mb-2">
-                <Briefcase size={18} className="text-indigo-600" />
-                <span className="font-semibold">StartupX</span>
+                {/* <Briefcase size={18} className="text-indigo-600" /> */}
+                {/* <span className="font-semibold">StartupX</span> */}
               </div>
-              <p className="text-slate-600 text-sm">บริษัท Startup ด้าน SaaS ที่เน้นการพัฒนาผลิตภัณฑ์คุณภาพสูง</p>
+              {/* <p className="text-slate-600 text-sm">บริษัท Startup ด้าน SaaS ที่เน้นการพัฒนาผลิตภัณฑ์คุณภาพสูง</p> */}
             </div>
           </aside>
         </div>

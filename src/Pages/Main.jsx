@@ -5,12 +5,12 @@ import { FreelancerCard } from "../Components/Card"
 
 // --- Mock Data ---
 const freelancerCategories = [
-  { name: "Full Stack Developer", count: 120 },
-  { name: "Frontend Specialist", count: 85 },
-  { name: "Backend Engineer", count: 64 },
-  { name: "Mobile Developer", count: 42 },
-  { name: "DevOps & Cloud", count: 28 },
-  { name: "UI/UX Designer", count: 56 },
+  { name: "Full Stack Developer", count: '' },
+  { name: "Frontend Specialist", count: '' },
+  { name: "Backend Engineer", count: '' },
+  { name: "Mobile Developer", count: '' },
+  { name: "DevOps & Cloud", count: '' },
+  { name: "UI/UX Designer", count: '' },
 ]
 
 
@@ -116,37 +116,70 @@ const Main = () => {
   const [freelancers, setFreelancers] = useState([])
   const [sortBy, setSortBy] = useState("latest")
   
+  // useEffect(() => {
+  //   const fetchFreelancers = async () => {
+  //     try {
+  //       const res = await api.get("/users/freelancers")
+
+  //       const mapped = res.data.map((u) => ({
+  //         id: u._id,
+  //         name: u.name,
+  //         firstName: u.firstName,
+  //         lastName: u.lastName,
+  //         title: u.experience || "Freelancer",
+  //         rate: u.rate ? `฿${u.rate}/ชม.` : "3,500 บ.",
+  //         experience: u.experience || "-",
+  //         location: u.address || "Remote",
+  //         skills: u.skills || [],
+  //         rating: 4.8,
+  //         completedJobs: 0,
+  //         available: true,
+  //         avatar: `${u.firstName?.[0] ?? ""}${u.lastName?.[0] ?? ""}`,
+  //         banner: u.banner?.[0] || "/src/assets/image/default-banner.png",
+  //       }))
+
+  //       setFreelancers(mapped)
+  //       setFilteredFreelancers(mapped)
+  //     } catch (err) {
+  //       console.error(err)
+  //     }
+  //   }
+
+  //   fetchFreelancers()
+  // }, [])
+
   useEffect(() => {
-    const fetchFreelancers = async () => {
-      try {
-        const res = await api.get("/users/freelancers")
+  const fetchFreelancers = async () => {
+    try {
+      const res = await api.get("/freelancers")
 
-        const mapped = res.data.map((u) => ({
-          id: u._id,
-          name: u.name,
-          firstName: u.firstName,
-          lastName: u.lastName,
-          title: u.experience || "Freelancer",
-          rate: u.rate ? `฿${u.rate}/ชม.` : "3,500 บ.",
-          experience: u.experience || "-",
-          location: u.address || "Remote",
-          skills: u.skills || [],
-          rating: 4.8,
-          completedJobs: 0,
-          available: true,
-          avatar: `${u.firstName?.[0] ?? ""}${u.lastName?.[0] ?? ""}`,
-          banner: u.banner?.[0] || "/src/assets/image/default-banner.png",
-        }))
+      const mapped = res.data.map((f) => ({
+        id: f._id,
+        name: `${f.user?.firstName || ""} ${f.user?.lastName || ""}`,
+        title: f.title || "Freelancer",
+        rate: f.rate || 0,
+        experience: f.experience || "-",
+        location: f.location || "Remote",
+        skills: f.skills || [],
+        rating: f.rating || 4.5,
+        completedJobs: f.completedJobs || 0,
+        available: f.isActive ?? true,
+        avatar: f.user?.profilePicture,
+        // banner: f.banner?.[0] || "/src/assets/image/default-banner.png",
+        banner:  "/src/assets/image/default-banner.png",
+        createdAt: f.createdAt,
+      }))
 
-        setFreelancers(mapped)
-        setFilteredFreelancers(mapped)
-      } catch (err) {
-        console.error(err)
-      }
+      setFreelancers(mapped)
+      setFilteredFreelancers(mapped)
+    } catch (err) {
+      console.error("โหลด freelancer ไม่สำเร็จ", err)
     }
+  }
 
-    fetchFreelancers()
-  }, [])
+  fetchFreelancers()
+}, [])
+
 
    useEffect(() => {
       let sorted = [...filteredFreelancers]

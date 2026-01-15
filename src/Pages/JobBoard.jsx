@@ -94,16 +94,24 @@ const PostJobModal = ({ onClose }) => {
           <textarea name="description" onChange={handleChange} placeholder="รายละเอียดงาน" rows={4} className="w-full border rounded-xl px-4 py-3" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <select name="type" onChange={handleChange} className="w-full border rounded-xl px-4 py-3">
-              <option value="">ประเภทงาน</option>
+              <option value="">ประเภทจ้างงาน</option>
               <option value="full-time">full-time</option>
               <option value="part-time">part-time</option>
               <option value="contract">contract</option>
               <option value="Fixed Price">Fixed Price</option>
               <option value="Daily">Daily</option>
             </select>
-            <input name="businessType" onChange={handleChange} placeholder="ประเภทธุรกิจ" className="w-full border rounded-xl px-4 py-3" />
+            <select name="category" onChange={handleChange} className="w-full border rounded-xl px-4 py-3">
+              <option value="">หมวดหมู่งาน</option>
+              <option value="Full Stack Developer">Full Stack Developer</option>
+              <option value="Frontend Specialist">Frontend Specialist</option>
+              <option value="Mobile Developer">Mobile Developer</option>
+              <option value="DevOps & Cloud">DevOps & Cloud</option>
+              <option value="UI/UX Designer">UI/UX Designer</option>
+            </select>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input name="businessType" onChange={handleChange} placeholder="ประเภทธุรกิจ" className="w-full border rounded-xl px-4 py-3" />
             {/* <input name="tags" onChange={handleTagChange} placeholder="Skill tags (React, Node, UI)" className="w-full border rounded-xl px-4 py-3" /> */}
             <input name="rate" type="number" onChange={handleChange} placeholder="เรท / งบประมาณ - บาท" className="w-full border rounded-xl px-4 py-3" />
           </div>

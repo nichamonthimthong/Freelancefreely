@@ -20,7 +20,7 @@ const ApplyModal = ({ jobId, onClose, onSuccess }) => {
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
       <div className="bg-white rounded-2xl p-6 w-full max-w-md">
         <h3 className="font-bold text-lg mb-4">เสนอเข้าทำงาน</h3>
-        <textarea className="w-full border rounded-lg p-2 mb-3" placeholder="แนะนำตัว / แนวทางทำงาน" value={message} onChange={(e) => setMessage(e.target.value)} />
+        <parea className="w-full border rounded-lg p-2 mb-3" placeholder="แนะนำตัว / แนวทางทำงาน" value={message} onChange={(e) => setMessage(e.target.value)} />
         {/* <input type="number" className="w-full border rounded-lg p-2 mb-4" placeholder="ราคาเสนอ" value={price} onChange={(e) => setPrice(e.target.value)} /> */}
 
         <div className="flex gap-3">
@@ -139,14 +139,14 @@ const JobDetail = () => {
             <SectionCard>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex flex-col text-black">
-                  <text className="p-1">กำหนดส่งงาน</text>
-                  <text className="px-1 text-gray-600">{FormatDate(job.endDate)}</text>
-                  <text className="px-1 text-gray-600 text-sm">{formatRelativeTime(job.endDate)}</text>
+                  <p className="p-1">กำหนดส่งงาน</p>
+                  <p className="px-1 text-gray-600">{FormatDate(job.endDate)}</p>
+                  <p className="px-1 text-gray-600 text-sm">{formatRelativeTime(job.endDate)}</p>
                 </div>
                 <div className="flex flex-col ">
-                  <text className="p-1">สิ้นสุดประกาศ</text>
-                  <text className="px-1 text-gray-600">{FormatDate(job.endAt)}</text>
-                  <text className="px-1 text-gray-600 text-sm">{formatRelativeTime(job.endAt)}</text>
+                  <p className="p-1">สิ้นสุดประกาศ</p>
+                  <p className="px-1 text-gray-600">{FormatDate(job.endAt)}</p>
+                  <p className="px-1 text-gray-600 text-sm">{formatRelativeTime(job.endAt)}</p>
                 </div>
               </div>
             </SectionCard>
@@ -156,7 +156,7 @@ const JobDetail = () => {
                 <span className="text-2xl font-extrabold text-slate-800">{job.rate}</span>
               </div>
               {job.isOwner && (
-                <div className="space-y-3">
+                <div className="space-y-3 px-4">
                   {job.canAccept && (
                     <button onClick={handleDeleteJob} className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold">
                       ลบประกาศ
@@ -166,7 +166,7 @@ const JobDetail = () => {
                   {!job.canApply && !job.completed && (
                     <div className="gap-2">
                       <ProfileCard userId={job.acceptedFreelancer} />
-                      <button onClick={() => setOpenReviewModal(true)} className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-bold">
+                      <button onClick={() => setOpenReviewModal(true)} className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-bold mt-2">
                       จบงาน
                     </button>
                     </div>

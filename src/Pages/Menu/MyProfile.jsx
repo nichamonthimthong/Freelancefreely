@@ -4,33 +4,10 @@ import { Mail, Phone, MapPin, Calendar, Briefcase, Edit2, Save, X, Award, FileTe
 import api from "../../api/axios"
 import BackButton from "../../Components/BackButton"
 import { FreelancerCard, JobCard, ReviewCard, SectionCard } from "../../Components/Card"
-import { formatPhone } from "../../utils/Format"
+// import { formatPhone } from "../../utils/Format"
+import CreateFreelancerProfileModal from "../../Components/CreateFreelancerProfile"
 
 const inputBase = "w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-
-const review = [
-  {
-    avatar: "JS",
-    name: "John Smith",
-    createDate: "June 15, 2024",
-    rating: 4,
-    comment: "Great work! Delivered on time and exceeded expectations. Highly recommend working with John for any web development projects.",
-  },
-  {
-    avatar: "JS",
-    name: "John Smith",
-    createDate: "June 15, 2024",
-    rating: 4,
-    comment: "Great work! Delivered on time and exceeded expectations. Highly recommend working with John for any web development projects.",
-  },
-  {
-    avatar: "JS",
-    name: "John Smith",
-    createDate: "June 15, 2024",
-    rating: 4,
-    comment: "Great work! Delivered on time and exceeded expectations. Highly recommend working with John for any web development projects.",
-  },
-]
 
 const Profile = () => {
   const [isEditing, setIsEditing] = useState(false)
@@ -38,6 +15,7 @@ const Profile = () => {
   const [originalData, setOriginalData] = useState(null)
 
   const [activeJobTab, setActiveJobTab] = useState("my")
+  const [freelanceprofile, setFreelanceprofile] = useState([])
   const [myJobs, setMyJobs] = useState([])
   const [favoriteJobs, setFavoriteJobs] = useState([])
   const [favoriteFreelancers, setFavoriteFreelancers] = useState([])
@@ -53,30 +31,48 @@ const Profile = () => {
 
   const [freelancerReviews, setFreelancerReviews] = useState([])
   const [employerReviews, setEmployerReviews] = useState([])
+  const [isPostModalOpen, setIsPostModalOpen] = useState(false)
 
-useEffect(() => {
-  const fetchReview = async () => {
-    try {
-    const res = await api.get("/reviews/me")
-    setFreelancerReviews(res.data.freelancerReviews)
-    setEmployerReviews(res.data.employerReviews)
-  } catch (err) {
+  useEffect(() => {
+    const fetchReview = async () => {
+      try {
+        const res = await api.get("/reviews/me")
+        setFreelancerReviews(res.data.freelancerReviews)
+        setEmployerReviews(res.data.employerReviews)
+      } catch (err) {
         console.error("Fetch review failed", err)
+      }
+    }
+    fetchReview()
+  }, [freelancerReviews, employerReviews])
+  
+  const fetchJobs = async () => {
+    try {
+      const [myJobRes, freelancerres, favRes, favFreelancerRes] = await Promise.all([
+        api.get("/jobs/me"),
+        api.get("/freelancers/me/profile"),
+        // api.get("/jobs/favorite"),
+        // api.get("/freelancers/favorite"),
+      ])
+      setMyJobs(myJobRes.data || [])
+      setFreelanceprofile(freelancerres.data || [])
+      setFavoriteJobs(favRes.data || [])
+      setFavoriteFreelancers(favFreelancerRes.data || [])
+    } catch (err) {
+      console.error("Fetch jobs failed", err)
+    }
   }
-  }
-  fetchReview()
-}, [freelancerReviews,employerReviews])
-
-
   useEffect(() => {
     const fetchJobs = async () => {
       try {
-        const [myJobRes, favRes, favFreelancerRes] = await Promise.all([
+        const [myJobRes, freelancerres, favRes, favFreelancerRes] = await Promise.all([
           api.get("/jobs/me"),
+          api.get("/freelancers/me/profile"),
           // api.get("/jobs/favorite"),
           // api.get("/freelancers/favorite"),
         ])
         setMyJobs(myJobRes.data || [])
+        setFreelanceprofile(freelancerres.data || [])
         setFavoriteJobs(favRes.data || [])
         setFavoriteFreelancers(favFreelancerRes.data || [])
       } catch (err) {
@@ -104,7 +100,7 @@ useEffect(() => {
     fetchProfile()
     fetchJobs()
   }, [])
-
+  
   if (!profileData) return null
 
   const handleSave = async () => {
@@ -280,40 +276,84 @@ useEffect(() => {
               className="h-[700px] overflow-y-auto"
               overflow={true}
               tab={[
-                { label: "งานของฉัน", key: "employer" },
-                { label: "รายการโปรด", key: "freelancer" },
+                { label: "โปรไฟล์ฟรีแลนซ์", key: "freelanceprofile" },
+                { label: "งาน", key: "myjob" },
+                { label: "รายการโปรด", key: "fav" },
               ]}
             >
               {(activeTab) => (
                 <div className="space-y-4">
-                  {activeTab === "employer" && 
-                  (myJobs.length === 0 ? (
-                  <EmptyState text="คุณยังไม่มีงานที่สมัครไว้" />
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {myJobs.map((job) => (
-                      <JobCard key={job._id} job={job} />
+                  {activeTab === "freelanceprofile" &&
+                    (freelanceprofile.length === 0 ? (
+                      <>
+                        <div className="flex justify-between">
+                          <div className="text-xl flex gap-2 my-2">
+                            <p>โปรไฟล์ฟรีแลนซ์ของฉัน </p>
+                            <p className="text-indigo-600">{freelanceprofile.length}</p>
+                            <p>โปรไฟล์ </p>
+                          </div>
+                          <button onClick={() => setIsPostModalOpen(true)} className="w-full sm:w-32 md:w-36 justify-center flex items-center bg-indigo-600 text-white hover:bg-indigo-800 px-4 py-2.5 rounded-xl font-medium transition-colors shadow-sm">
+                            สร้างโปรไฟล์
+                          </button>
+                        </div>
+                        <div className="flex-1 my-20">
+                          <EmptyState text="คุณยังไม่มีโปรไฟล์ฟรีแลนซ์ที่สร้างไว้" />
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex justify-between">
+                          <div className="text-xl flex gap-2">
+                            <p>โปรไฟล์ฟรีแลนซ์ของฉัน </p>
+                            <p className="text-indigo-600">{freelanceprofile.length}</p>
+                            <p>โปรไฟล์ </p>
+                          </div>
+                          <button onClick={() => setIsPostModalOpen(true)} className="w-full sm:w-32 md:w-36 justify-center flex items-center bg-indigo-600 text-white hover:bg-indigo-800 px-4 py-2.5 rounded-xl font-medium transition-colors shadow-sm">
+                            สร้างโปรไฟล์
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          {freelanceprofile.map((freelancer) => (
+                            <FreelancerCard key={freelancer._id} freelancer={freelancer} />
+                          ))}
+                        </div>
+                      </>
                     ))}
-                  </div>
-                ))
-              }
-              {activeTab === "freelancer" && 
-                  (favoriteJobs.length === 0 ? (
-                  <EmptyState text="ยังไม่มีงานที่บันทึกเป็นรายการโปรด" />
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {favoriteJobs.map((job) => (
-                      <JobCard key={job._id} job={job} />
+                  {activeTab === "myjob" &&
+                    (myJobs.length === 0 ? (
+                      <EmptyState text="คุณยังไม่มีงานที่สมัครไว้" />
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {myJobs.map((job) => (
+                          <JobCard key={job._id} job={job} />
+                        ))}
+                      </div>
                     ))}
-                    {favoriteFreelancers.map((freelancer) => (
-                      <FreelancerCard key={freelancer._id} freelancer={freelancer} />
+                  {activeTab === "fav" &&
+                    (favoriteJobs.length === 0 ? (
+                      <EmptyState text="ยังไม่มีงานที่บันทึกเป็นรายการโปรด" />
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {favoriteJobs.map((job) => (
+                          <JobCard key={job._id} job={job} />
+                        ))}
+                        {favoriteFreelancers.map((freelancer) => (
+                          <FreelancerCard key={freelancer._id} freelancer={freelancer} />
+                        ))}
+                      </div>
                     ))}
-                  </div>
-                ))
-              }
                 </div>
               )}
             </SectionCard>
+            {isPostModalOpen && (
+              <CreateFreelancerProfileModal
+                onClose={() => setIsPostModalOpen(false)}
+                onSuccess={() => {
+                  fetchJobs()
+                }}
+              />
+            )}
+
             {/* <SectionCard title={isFavorite ? `รายการโปรด ${favoriteJobs.length} งาน` : `งานของฉัน ${myJobs.length} งาน`} className="h-[700px] overflow-y-auto" overflow={true}>
               {isFavorite === false &&
                 (myJobs.length === 0 ? (

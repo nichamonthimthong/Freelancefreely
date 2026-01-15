@@ -11,7 +11,6 @@ import WebLayout from './layouts/WebLayout';
 import ForgotPassword from "./Pages/Login/ForgotPassword"
 import JobBoard from "./Pages/JobBoard"
 import DetailFreelancer from "./Pages/DetailFreelancer"
-import FreelancerProfileForm from "./Pages/Menu/FreelancerProfileForm"
 import { LoadingProvider } from "./context/LoadingContext"
 import JobSearchPage from "./Pages/JobSearchPage"
 import Profile from "./Pages/Profile"
@@ -38,7 +37,6 @@ function App() {
         
         <Route path="/chat" element={<Chat />} />
   
-        <Route path="/freelancerprofile" element={<FreelancerProfileForm />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/jobboard" element={<JobBoard />} />
         <Route path="/job-search" element={<JobSearchPage />} />

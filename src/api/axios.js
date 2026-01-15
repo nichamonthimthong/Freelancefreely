@@ -1,6 +1,6 @@
 import axios from "axios"
 import { loadingStore } from "../stores/loadingstore"
-import {  useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 
 const api = axios.create({
   // baseURL: "http://localhost:5000/api",
@@ -8,7 +8,6 @@ const api = axios.create({
   timeout: 8000,
 })
 
-const navigate = useNavigate()
 let requestCount = 0
 
 api.interceptors.request.use(
@@ -42,9 +41,9 @@ api.interceptors.response.use(
 
     const status = error.response.status
     const data = error.response.data
-    
+
     // if (status === 401) {
-    //   if (data.code === "INVALID_CREDENTIALS") { 
+    //   if (data.code === "INVALID_CREDENTIALS") {
     //     console.warn(data.message || "login faile")
     //   } else {
     //   console.warn(data.message || '')
@@ -55,6 +54,7 @@ api.interceptors.response.use(
     // }
     if (status === 401) {
       const isLoginApi = error.config?.url?.includes("/login")
+      const navigate = useNavigate()
 
       if (isLoginApi) {
         console.warn(data.message || "Login failed")
@@ -62,7 +62,6 @@ api.interceptors.response.use(
         alert("Session หมดอายุ กรุณาเข้าสู่ระบบใหม่")
         localStorage.removeItem("token")
         navigate("/login", { replace: true })
-
       }
     }
 

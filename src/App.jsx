@@ -5,10 +5,8 @@ import Login from "./Pages/Login/Login"
 import JobDetail from "./Pages/JobDetail"
 import ApplyJob from "./Pages/ApplyJob"
 import Chat from "./Pages/Chat"
-import Favorites from "./Pages/Menu/Favorites"
 import MyProfile from "./Pages/Menu/MyProfile"
 import Settings from "./Pages/Menu/Settings"
-import MyJobs from "./Pages/MyJobs"
 import WebLayout from './layouts/WebLayout';
 import ForgotPassword from "./Pages/Login/ForgotPassword"
 import JobBoard from "./Pages/JobBoard"
@@ -30,16 +28,18 @@ function App() {
 
         <Route path="/" element={<Main />} />
         <Route path="/detailfreelancer/:id" element={<DetailFreelancer />} />
+        <Route path="/detailfreelancer" element={<DetailFreelancer />} />
 
         <Route path="/job/:id" element={<JobDetail />} />
         <Route path="/job/:id/apply" element={<ApplyJob />} />
-        <Route path="/profile/:id" element={<Profile />} />
+
         <Route path="/myprofile" element={<MyProfile />} />
+        <Route path="/profile/:id" element={<Profile />} />
+        
         <Route path="/chat" element={<Chat />} />
-        <Route path="/favorites" element={<Favorites />} />
+  
         <Route path="/freelancerprofile" element={<FreelancerProfileForm />} />
         <Route path="/settings" element={<Settings />} />
-        <Route path="/my-jobs" element={<MyJobs />} />
         <Route path="/jobboard" element={<JobBoard />} />
         <Route path="/job-search" element={<JobSearchPage />} />
         </Route>

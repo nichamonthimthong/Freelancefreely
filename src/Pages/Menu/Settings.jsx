@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Settings as SettingsIcon, Bell, Lock, Shield, User } from "lucide-react";
 import Navbar from "../../Components/Navbar";
-import BackButton from "../../Components/Button/BackButton";
+import BackButton from "../../Components/BackButton";
 
 const Settings = () => {
   const [activeTab, setActiveTab] = useState("notifications");

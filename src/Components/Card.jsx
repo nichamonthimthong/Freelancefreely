@@ -64,8 +64,6 @@ export const FreelancerCard = ({ freelancer }) => {
       {/* Banner */}
       <div className="relative h-44 overflow-hidden rounded-t-3xl">
         <img src={freelancer.banner} alt={freelancer.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-
-        {freelancer.available && <div className="absolute top-4 right-4 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">พร้อมทำงาน</div>}
       </div>
 
       {/* Content */}
@@ -81,12 +79,10 @@ export const FreelancerCard = ({ freelancer }) => {
         >
           {/* Header */}
           <div className="flex items-center gap-4 mb-3">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white flex items-center justify-center text-lg font-bold">{freelancer.avatar}</div>
+            <span>{freelancer.title || 'title'}</span>
 
-            <div className="flex-1">
-              <h3 className="font-medium text-lg text-slate-800">{freelancer.name}</h3>
-              <p className="text-sm text-slate-500">{freelancer.title}</p>
-            </div>
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white flex items-center justify-center text-lg font-bold">{freelancer.avatar}</div>
+            {/* <ProfileCard userId={freelancer.user} /> */}
           </div>
 
           {/* Stats */}
@@ -208,35 +204,43 @@ export const ApplicantCard = ({ applicant, canAccept, jobId, onAccept }) => {
   }
 
   return (
-    <div className="bg-white rounded-xl border p-4 mt-2">
-      <div className="flex justify-between items-start">
-        {/* <div>
-          <div className="font-semibold">{applicant.user.name}</div>
-          <div className="text-sm text-gray-500">
-            เสนอราคา: ฿{applicant.price}
-          </div>
-        </div> */}
-        <ProfileCard userId={applicant.user} />
-        {canAccept && applicant.status === "pending" && (
-          <button
-            onClick={accept}
-            className="bg-green-600 text-white px-3 py-1 rounded-lg text-sm"
-          >
-            จ้างงาน
-          </button>
-        )}
+   <div className="group bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all  p-5 mt-3">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
+        <div className="w-full sm:flex-1">
+          <ProfileCard userId={applicant.user} />
+        </div>
+
+        <div className="flex items-center sm:self-start w-full sm:w-auto mt-2 sm:mt-0">
+          {canAccept && applicant.status === "pending" ? (
+            <button
+              onClick={accept}
+              className="w-full sm:w-auto bg-green-600 hover:bg-green-700 active:scale-95 text-white px-5 py-2 rounded-lg text-sm font-medium transition-transform shadow-sm"
+            >
+              จ้างงาน
+            </button>
+          ) : (
+            applicant.status !== "pending" && (
+              <div className={`
+                w-full sm:w-auto text-center px-3 py-1.5 rounded-lg text-xs font-bold border
+                ${applicant.status === "accepted" 
+                  ? "bg-green-50 text-green-700 border-green-200" 
+                  : "bg-red-50 text-red-700 border-red-200"}
+              `}>
+                {applicant.status === "accepted" ? "✔ รับทำงานแล้ว" : "✖ ไม่ได้รับเลือก"}
+              </div>
+            )
+          )}
+        </div>
       </div>
 
-      <p className="text-sm text-gray-600 mt-2">
-        {applicant.message}
-      </p>
-
-      {applicant.status !== "pending" && (
-        <div className="mt-2 text-xs font-semibold">
-          {applicant.status === "accepted" && "✔ รับทำงานแล้ว"}
-          {applicant.status === "rejected" && "✖ ไม่ได้รับเลือก"}
+      {applicant.message && (
+        <div className="mt-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
+          <p className="text-sm text-gray-600 leading-relaxed">
+            {applicant.message}
+          </p>
         </div>
       )}
+
     </div>
   )
 }

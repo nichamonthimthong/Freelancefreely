@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { DollarSign, MessageCircle, Heart, Circle } from "lucide-react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import api from "../api/axios"
-import BackButton from "../Components/Button/BackButton"
+import BackButton from "../Components/BackButton"
 import { ApplicantCard, ProfileCard, SectionCard } from "../Components/Card"
 import { FormatDate, formatRelativeTime } from "../utils/Format"
 import ReviewModal from "../Components/ReviewModal"
@@ -111,14 +111,10 @@ const JobDetail = () => {
                   <h1 className="text-2xl font-extrabold text-slate-800 mb-3">{job.title}</h1>
                   <div className="flex items-center gap-3 text-slate-500 text-sm">
                     <ProfileCard userId={job.createdBy} />
-                    {/* <span className="flex items-center gap-1">
-                      <Clock size={14} /> {job.type}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <MapPin size={14} /> {job.location}
-                    </span> */}
                     <div className="flex flex-row gap-2">
-                      <Circle className="text-amber-500" size={20} />
+                      <p>{job.category}</p>
+                    </div>
+                    <div className="flex flex-row gap-2">
                       <p>{job.type}</p>
                     </div>
                   </div>
@@ -128,7 +124,6 @@ const JobDetail = () => {
                   <button onClick={toggleFavorite} className={`p-2 rounded-full transition-colors ${isFavorite ? "bg-red-100 text-red-600 hover:bg-red-200" : "bg-gray-100 text-gray-400 hover:bg-gray-200 hover:text-red-500"}`} title={isFavorite ? "ลบออกจากรายการโปรด" : "เพิ่มเข้าไปในรายการโปรด"}>
                     <Heart size={20} className={isFavorite ? "fill-current" : ""} />
                   </button>
-                  {/* <span className="px-4 py-1.5 rounded-full bg-rose-100 text-rose-600 text-sm font-bold">URGENT</span> */}
                 </div>
               </div>
             </div>
@@ -137,18 +132,6 @@ const JobDetail = () => {
               <h2 className="font-bold text-slate-800 mb-4">รายละเอียดงาน</h2>
               <p className="text-slate-600 leading-relaxed text-sm whitespace-pre-line">{job.description}</p>
             </div>
-
-            {/* <div className="bg-white rounded-3xl border border-gray-100 p-8">
-              <h2 className="text-xl font-bold text-slate-800 mb-4">ความรับผิดชอบ</h2>
-              <ul className="space-y-3">
-                {["ออกแบบและพัฒนา UI", "เขียนโค้ดด้วย React", "ปรับ Responsive", "ส่งงานตาม Timeline"].map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-3 text-slate-600">
-                    <CheckCircle size={18} className="text-green-500 mt-0.5" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div> */}
           </section>
 
           {/* Right: Sidebar */}

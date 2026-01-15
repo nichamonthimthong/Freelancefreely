@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { Mail, Phone, MapPin, Calendar, Briefcase, Edit2, Save, X, Award, FileText, Globe, Settings, Heart } from "lucide-react"
 import api from "../../api/axios"
-import BackButton from "../../Components/Button/BackButton"
+import BackButton from "../../Components/BackButton"
 import { FreelancerCard, JobCard, ReviewCard, SectionCard } from "../../Components/Card"
 import { formatPhone } from "../../utils/Format"
 
@@ -200,7 +200,7 @@ useEffect(() => {
                 </div>
               )}
             </SectionCard>
-            <SectionCard title="ข้อมูลติดต่อ">
+            {/* <SectionCard title="ข้อมูลติดต่อ">
               <Field icon={Mail} label="อีเมล">
                 <p>{profileData.email}</p>
               </Field>
@@ -238,7 +238,7 @@ useEffect(() => {
                   </a>
                 )}
               </Field>
-            </SectionCard>
+            </SectionCard> */}
           </div>
 
           {/* RIGHT */}
@@ -276,7 +276,45 @@ useEffect(() => {
               </div>
             </div>
 
-            <SectionCard title={isFavorite ? `รายการโปรด ${favoriteJobs.length} งาน` : `งานของฉัน ${myJobs.length} งาน`} className="h-[700px] overflow-y-auto" overflow={true}>
+            <SectionCard
+              className="h-[700px] overflow-y-auto"
+              overflow={true}
+              tab={[
+                { label: "งานของฉัน", key: "employer" },
+                { label: "รายการโปรด", key: "freelancer" },
+              ]}
+            >
+              {(activeTab) => (
+                <div className="space-y-4">
+                  {activeTab === "employer" && 
+                  (myJobs.length === 0 ? (
+                  <EmptyState text="คุณยังไม่มีงานที่สมัครไว้" />
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {myJobs.map((job) => (
+                      <JobCard key={job._id} job={job} />
+                    ))}
+                  </div>
+                ))
+              }
+              {activeTab === "freelancer" && 
+                  (favoriteJobs.length === 0 ? (
+                  <EmptyState text="ยังไม่มีงานที่บันทึกเป็นรายการโปรด" />
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {favoriteJobs.map((job) => (
+                      <JobCard key={job._id} job={job} />
+                    ))}
+                    {favoriteFreelancers.map((freelancer) => (
+                      <FreelancerCard key={freelancer._id} freelancer={freelancer} />
+                    ))}
+                  </div>
+                ))
+              }
+                </div>
+              )}
+            </SectionCard>
+            {/* <SectionCard title={isFavorite ? `รายการโปรด ${favoriteJobs.length} งาน` : `งานของฉัน ${myJobs.length} งาน`} className="h-[700px] overflow-y-auto" overflow={true}>
               {isFavorite === false &&
                 (myJobs.length === 0 ? (
                   <EmptyState text="คุณยังไม่มีงานที่สมัครไว้" />
@@ -300,24 +338,28 @@ useEffect(() => {
                     ))}
                   </div>
                 ))}
-            </SectionCard>
+            </SectionCard> */}
 
             <SectionCard
-              className="h-[300px]"
+              className="h-[300px] bg-transparent"
               overflow={true}
-              tab={[
-                { label: "รีวิวจากผู้ว่าจ้าง", key: "employer" },
-                { label: "รีวิวจากฟรีแลนซ์", key: "freelancer" },
-              ]}
+              title={"รีวิวจากผู้ว่าจ้าง"}
+              // tab={[
+              //   { label: "รีวิวจากผู้ว่าจ้าง", key: "employer" },
+              //   { label: "รีวิวจากฟรีแลนซ์", key: "freelancer" },
+              // ]}
             >
-              {(activeTab) => (
+              {/* {(activeTab) => (
                 <div className="space-y-4">
-                  {activeTab === "employer" && review.map((review) => <ReviewCard key={review._id} review={review} />)}
-
+                  {activeTab === "employer" && employerReviews.map((review) => <ReviewCard key={review._id} review={review} />)}
                   {activeTab === "freelancer" && freelancerReviews.map((review) => <ReviewCard key={review._id} review={review} />)}
                 </div>
-              )}
-              
+              )} */}
+              <div className="space-y-4">
+                {employerReviews.map((review) => (
+                  <ReviewCard key={review._id} review={review} />
+                ))}
+              </div>
             </SectionCard>
           </div>
         </div>
@@ -327,7 +369,7 @@ useEffect(() => {
 }
 
 const Field = ({ icon: Icon, label, children }) => (
-  <div className="flex gap-4">
+  <div className="flex gap-4 ">
     <Icon size={18} className="text-indigo-600 mt-1" />
     <div className="flex-1">
       <p className="text-sm text-slate-500 mb-1">{label}</p>

@@ -114,7 +114,8 @@ const Main = () => {
   const [isFilterApplied, setIsFilterApplied] = useState(false)
 
   const [freelancers, setFreelancers] = useState([])
-
+  const [sortBy, setSortBy] = useState("latest")
+  
   useEffect(() => {
     const fetchFreelancers = async () => {
       try {
@@ -147,6 +148,14 @@ const Main = () => {
     fetchFreelancers()
   }, [])
 
+   useEffect(() => {
+      let sorted = [...filteredFreelancers]
+      if (sortBy === "latest") sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      if (sortBy === "rateLow") sorted.sort((a, b) => a.rate - b.rate)
+      if (sortBy === "rateHigh") sorted.sort((a, b) => b.rate - a.rate)
+      setFilteredFreelancers(sorted)
+    }, [sortBy])
+
   // Handle category checkbox change
   const handleCategoryChange = (categoryName) => {
     setSelectedCategories((prev) => (prev.includes(categoryName) ? prev.filter((cat) => cat !== categoryName) : [...prev, categoryName]))
@@ -157,7 +166,6 @@ const Main = () => {
     setSelectedLocations((prev) => (prev.includes(location) ? prev.filter((loc) => loc !== location) : [...prev, location]))
   }
 
-  // Clear all filters
   const handleClearFilters = () => {
     setSelectedCategories([])
     setSelectedLocations([])
@@ -165,16 +173,13 @@ const Main = () => {
     setIsFilterApplied(false)
   }
 
-  // Apply filters
   const handleApplyFilters = () => {
     let filtered = [...freelancers]
 
-    // Filter by location
     if (selectedLocations.length > 0) {
       filtered = filtered.filter((freelancer) => selectedLocations.includes(freelancer.location))
     }
 
-    // Filter by categories (based on skills)
     if (selectedCategories.length > 0) {
       const categorySkillMap = {
         "Full Stack Developer": ["React", "Node.js", "TypeScript"],
@@ -235,7 +240,6 @@ const Main = () => {
 
           {/* Main Content */}
           <section className="flex-grow min-h-[600px]">
-            {/* Controls & Sorting */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
               <div>
                 <h2 className="text-3xl font-extrabold text-slate-800">ฟรีแลนซ์ทั้งหมด</h2>
@@ -259,10 +263,11 @@ const Main = () => {
                 </button>
 
                 <div className="relative group flex-1 sm:flex-none">
-                  <button className="w-full sm:w-48 flex items-center justify-between bg-white border border-gray-200 hover:border-indigo-300 px-4 py-2.5 rounded-xl text-slate-700 font-medium transition-colors shadow-sm">
-                    <span>เรียงตาม: คะแนน</span>
-                    <ChevronDown size={16} className="text-slate-400 ml-2" />
-                  </button>
+                  <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="w-full sm:w-32 md:w-48 flex items-center justify-between bg-white border border-gray-200 hover:border-indigo-300 px-4 py-2.5 rounded-xl text-slate-700 font-medium transition-colors shadow-sm">
+                    <option value="latest">ล่าสุด</option>
+                    <option value="rateLow">เรทน้อย → มาก</option>
+                    <option value="rateHigh">เรทมาก → น้อย</option>
+                  </select>
                 </div>
               </div>
             </div>

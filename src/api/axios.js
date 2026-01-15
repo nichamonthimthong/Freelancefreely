@@ -1,5 +1,6 @@
 import axios from "axios"
 import { loadingStore } from "../stores/loadingstore"
+import {  useNavigate } from "react-router-dom"
 
 const api = axios.create({
   // baseURL: "http://localhost:5000/api",
@@ -7,6 +8,7 @@ const api = axios.create({
   timeout: 8000,
 })
 
+const navigate = useNavigate()
 let requestCount = 0
 
 api.interceptors.request.use(
@@ -59,7 +61,8 @@ api.interceptors.response.use(
       } else {
         alert("Session หมดอายุ กรุณาเข้าสู่ระบบใหม่")
         localStorage.removeItem("token")
-        window.location.href = "/login"
+        navigate("/login", { replace: true })
+
       }
     }
 

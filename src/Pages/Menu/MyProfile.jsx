@@ -256,7 +256,7 @@ const Profile = () => {
                     <Edit2 size={16} />
                   </button>
                 )}
-                <button
+                {/* <button
                   onClick={() => {
                     setIsFavorite(!isFavorite)
                     setActiveJobTab("fav")
@@ -265,7 +265,7 @@ const Profile = () => {
                   title="รายการโปรด"
                 >
                   <Heart size={20} className={isFavorite ? "fill-current" : ""} />
-                </button>
+                </button> */}
                 <Link to="/settings" className="items-center p-2 hover:bg-gray-200 hover:text-amber-700 rounded-md">
                   <Settings size={20} />
                 </Link>
@@ -287,7 +287,7 @@ const Profile = () => {
                     (freelanceprofile.length === 0 ? (
                       <>
                         <div className="flex justify-between">
-                          <div className="text-xl flex gap-2 my-2">
+                          <div className="text-xl sm:text-lg flex gap-2 my-2">
                             <p>โปรไฟล์ฟรีแลนซ์ของฉัน </p>
                             <p className="text-indigo-600">{freelanceprofile.length}</p>
                             <p>โปรไฟล์ </p>

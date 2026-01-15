@@ -18,6 +18,7 @@ const ReviewModal = ({ jobId, freelancerId, onClose, onSuccess }) => {
       onClose()
     } catch (err) {
       alert(err.response?.data?.message || "เกิดข้อผิดพลาด")
+      console.log(err)
     } finally {
       setLoading(false)
     }

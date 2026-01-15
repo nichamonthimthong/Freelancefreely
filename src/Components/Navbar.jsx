@@ -88,9 +88,9 @@ const Navbar = () => {
                       <Link to="/myprofile" onClick={() => setOpenProfile(false)} className="flex items-center gap-2 px-4 py-2 hover:bg-slate-800 rounded-md">
                         <User size={15} /> โปรไฟล์
                       </Link>
-                      <Link to="" onClick={() => setOpenProfile(false)} className="flex items-center gap-2 px-4 py-2 hover:bg-slate-800 rounded-md">
+                      {/* <Link to="" onClick={() => setOpenProfile(false)} className="flex items-center gap-2 px-4 py-2 hover:bg-slate-800 rounded-md">
                         <User size={15} /> โปรไฟล์ฟรีแลนซ์
-                      </Link>
+                      </Link> */}
 
                       <Link to="/settings" onClick={() => setOpenProfile(false)} className="flex items-center gap-2 px-4 py-2 hover:bg-slate-800 rounded-md">
                         <Settings size={15} /> ตั้งค่า

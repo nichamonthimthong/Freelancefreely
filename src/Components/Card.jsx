@@ -209,7 +209,7 @@ export const SectionCard = ({ title, icon: Icon, children, tab = [], className =
             <button
               key={t.key}
               onClick={() => setActiveTab(t.key)}
-              className={`px-3 py-1 rounded-lg text-md font-medium transition
+              className={`px-3 py-1 rounded-lg text-md font-medium sm:text-sm transition
                     ${activeTab === t.key ? "bg-indigo-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
             >
               {t.label}

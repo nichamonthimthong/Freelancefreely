@@ -218,7 +218,7 @@ const JobDetail = () => {
               <h2 className="font-bold text-indigo-600 mb-4 ">ฟรีแลนซ์ที่สนใจ ทั้งหมด {job.applicants?.length || 0} คน</h2>
               <div className="border-1 border-gray-100 my-3">
                 {job.applicants.map((a) => (
-                  <ApplicantCard key={a._id} applicant={a} canAccept={job.canAccept} onAccept={fetchApplicants} jobId={id} />
+                  <ApplicantCard key={a._id} applicant={a} canAccept={job.canAccept} onAccept={() => {fetchApplicants(), fetchJob()}} jobId={id} />
                 ))}
               </div>
             </div>

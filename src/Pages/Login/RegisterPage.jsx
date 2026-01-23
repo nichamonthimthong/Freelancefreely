@@ -48,6 +48,39 @@ export default function RegisterPage() {
     const { name, value } = e.target
     setFormData((p) => ({ ...p, [name]: value }))
     if (errors[name]) setErrors((p) => ({ ...p, [name]: "" }))
+    if (name === "birthDate") {
+      if (!isAge18Plus(value)) {
+        setErrors((prev) => ({ ...prev, birthDate: "ต้องมีอายุอย่างน้อย 18 ปี" }))
+      } else {
+        setErrors((prev) => ({ ...prev, birthDate: "" }))
+      }
+    }
+    if (name === "password") {
+      if (!isStrongPassword(value)) {
+        setErrors((prev) => ({
+          ...prev,
+          password: "ต้องมี A-z และตัวเลข อย่างน้อย 6 ตัว",
+        }))
+      } else {
+        setErrors((prev) => ({ ...prev, password: "" }))
+      }
+    }
+  }
+
+  function isAge18Plus(birthDate) {
+    if (!birthDate) return false
+    const today = new Date()
+    const birth = new Date(birthDate)
+    let age = today.getFullYear() - birth.getFullYear()
+    const m = today.getMonth() - birth.getMonth()
+
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+      age--
+    }
+    return age >= 18
+  }
+  function isStrongPassword(password) {
+    return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}$/.test(password)
   }
 
   const validate = () => {
@@ -56,19 +89,21 @@ export default function RegisterPage() {
     if (!formData.firstName) e.firstName = "กรอกชื่อ"
     if (!formData.lastName) e.lastName = "กรอกนามสกุล"
     if (!formData.birthDate) e.birthDate = "เลือกวันเกิด"
+    else if (!isAge18Plus(formData.birthDate)) e.birthDate = "ต้องมีอายุอย่างน้อย 18 ปี"
     if (!formData.email) e.email = "กรอกอีเมล"
     if (!formData.phone) e.phone = "กรอกเบอร์โทร"
     if (!formData.idCard) e.idCard = "กรอกเลขบัตรประชาชน"
     if (!formData.address) e.address = "กรอกที่อยู่"
     if (!formData.role) e.role = "เลือกประเภทผู้ใช้งาน"
     if (!formData.password) e.password = "กรอกรหัสผ่าน"
+    else if (!isStrongPassword(formData.password)) e.password = "รหัสผ่านต้องมีพิมพ์ใหญ่ พิมพ์เล็ก และตัวเลข อย่างน้อย 6 ตัว"
+
     if (formData.password !== confirmPassword) e.confirmPassword = "รหัสผ่านไม่ตรงกัน"
     return e
   }
 
   const formatIdCard = (value) => {
     const numbers = value.replace(/\D/g, "").slice(0, 13)
-
     if (numbers.length <= 1) return numbers
     if (numbers.length <= 5) return `${numbers.slice(0, 1)}-${numbers.slice(1)}`
     if (numbers.length <= 10) return `${numbers.slice(0, 1)}-${numbers.slice(1, 5)}-${numbers.slice(5)}`
@@ -78,7 +113,6 @@ export default function RegisterPage() {
 
   const formatPhone = (value) => {
     const numbers = value.replace(/\D/g, "").slice(0, 10)
-
     if (numbers.length <= 3) return numbers
     if (numbers.length <= 6) return `${numbers.slice(0, 3)}-${numbers.slice(3)}`
     return `${numbers.slice(0, 3)}-${numbers.slice(3, 6)}-${numbers.slice(6)}`
@@ -115,13 +149,17 @@ export default function RegisterPage() {
       setLoading(true)
       await api.post("/auth/register", payload)
       setSuccess(true)
-      navigate("/login")
+      setTimeout(() => navigate("/login"), 1500)
     } catch (err) {
       alert(err.response?.data?.message || "สมัครไม่สำเร็จ")
     } finally {
       setLoading(false)
     }
   }
+
+  const maxBirthDate = new Date()
+  maxBirthDate.setFullYear(maxBirthDate.getFullYear() - 18)
+  const maxDateStr = maxBirthDate.toLocaleDateString("en-CA")
 
   return (
     <div className="flex flex-1 bg-[#0F172A] pb-12">
@@ -150,7 +188,7 @@ export default function RegisterPage() {
             <Input label="นามสกุล" name="lastName" value={formData.lastName} onChange={handleChange} icon={User} error={errors.lastName} />
           </div>
 
-          <Input label="วันเกิด" type="date" name="birthDate" value={formData.birthDate} onChange={handleChange} error={errors.birthDate} />
+          <Input label="วันเกิด" type="date" name="birthDate" value={formData.birthDate} onChange={handleChange} max={maxDateStr} error={errors.birthDate} />
 
           <Input label="อีเมล" name="email" value={formData.email} onChange={handleChange} icon={Mail} error={errors.email} />
 

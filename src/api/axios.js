@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom"
 const api = axios.create({
   // baseURL: "http://localhost:5000/api",
   baseURL: "https://api-freelancedevhub.vercel.app/api",
-  timeout: 8000,
+  timeout: 10000,
 })
 
 let requestCount = 0

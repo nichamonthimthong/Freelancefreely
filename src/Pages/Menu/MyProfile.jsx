@@ -14,67 +14,68 @@ const Profile = () => {
   const [profileData, setProfileData] = useState(null)
   const [originalData, setOriginalData] = useState(null)
 
-  const [activeJobTab, setActiveJobTab] = useState("my")
   const [freelanceprofile, setFreelanceprofile] = useState([])
   const [myJobs, setMyJobs] = useState([])
-  const [favoriteJobs, setFavoriteJobs] = useState([])
-  const [favoriteFreelancers, setFavoriteFreelancers] = useState([])
-  const [isFavorite, setIsFavorite] = useState(false)
+  // const [favoriteJobs, setFavoriteJobs] = useState([])
+  // const [favoriteFreelancers, setFavoriteFreelancers] = useState([])
+  // const [isFavorite, setIsFavorite] = useState(false)
 
-  const stats = [
-    { label: "งานที่สมัคร", value: "12", icon: Briefcase },
-    { label: "งานที่เสร็จ", value: "8", icon: Award },
-    { label: "คะแนน", value: "4.9", icon: Star },
-    { label: "วันที่เข้าร่วม", value: profileData?.joinDate || "-", icon: Calendar },
-    { label: "ประสบการณ์", value: profileData?.experience || "-", icon: Briefcase },
-  ]
-
-  const [freelancerReviews, setFreelancerReviews] = useState([])
-  const [employerReviews, setEmployerReviews] = useState([])
+  
+  const [reviews, setReviews] = useState([])
   const [isPostModalOpen, setIsPostModalOpen] = useState(false)
-
+  
+  const [avatarFile, setAvatarFile] = useState(null)
+  const [resumeFile, setResumeFile] = useState(null)
+  
+  const stats = [
+    { label: "งานที่สมัคร", value: myJobs?.length || "-", icon: Briefcase },
+    { label: "งานที่เสร็จ", value: myJobs?.filter((job) => job.status === "completed")?.length || "-", icon: Award },
+    { label: "คะแนน", value: reviews.length > 0 ? (reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / reviews.length).toFixed(1) : "-", icon: Star },
+    { label: "วันที่เข้าร่วม", value: profileData?.joinDate || "-", icon: Calendar },
+    // { label: "ประสบการณ์", value: profileData?.experience || "-", icon: Briefcase },
+  ]
   useEffect(() => {
     const fetchReview = async () => {
       try {
         const res = await api.get("/reviews/me")
-        setFreelancerReviews(res.data.freelancerReviews)
-        setEmployerReviews(res.data.employerReviews)
+        setReviews(res.data || [])
       } catch (err) {
         console.error("Fetch review failed", err)
       }
     }
     fetchReview()
-  }, [freelancerReviews, employerReviews])
-  
-  const fetchJobs = async () => {
-    try {
-      const [myJobRes, freelancerres, favRes, favFreelancerRes] = await Promise.all([
-        api.get("/jobs/me"),
-        api.get("/freelancers/me/profile"),
-        // api.get("/jobs/favorite"),
-        // api.get("/freelancers/favorite"),
-      ])
-      setMyJobs(myJobRes.data || [])
-      setFreelanceprofile(freelancerres.data || [])
-      setFavoriteJobs(favRes.data || [])
-      setFavoriteFreelancers(favFreelancerRes.data || [])
-    } catch (err) {
-      console.error("Fetch jobs failed", err)
-    }
-  }
-  useEffect(() => {
-    const fetchJobs = async () => {
+  }, [])
+
+const fetchJobs = async () => {
       try {
-        const [myJobRes, freelancerres, favRes, favFreelancerRes] = await Promise.all([
+        const [myJobRes, freelancerres] = await Promise.all([
           api.get("/jobs/me"),
-          api.get("/freelancers/me/profile"),
+          api.get("/freelancers/me"),
           // api.get("/jobs/favorite"),
           // api.get("/freelancers/favorite"),
         ])
         setMyJobs(myJobRes.data || [])
         setFreelanceprofile(freelancerres.data || [])
-        setFavoriteJobs(favRes.data || [])
-        setFavoriteFreelancers(favFreelancerRes.data || [])
+        // setFavoriteJobs(favRes.data || [])
+        // setFavoriteFreelancers(favFreelancerRes.data || [])
+      } catch (err) {
+        console.error("Fetch jobs failed", err)
+      }
+    }
+
+  useEffect(() => {
+    const fetchJobs = async () => {
+      try {
+        const [myJobRes, freelancerres] = await Promise.all([
+          api.get("/jobs/me"),
+          api.get("/freelancers/me"),
+          // api.get("/jobs/favorite"),
+          // api.get("/freelancers/favorite"),
+        ])
+        setMyJobs(myJobRes.data || [])
+        setFreelanceprofile(freelancerres.data || [])
+        // setFavoriteJobs(favRes.data || [])
+        // setFavoriteFreelancers(favFreelancerRes.data || [])
       } catch (err) {
         console.error("Fetch jobs failed", err)
       }
@@ -90,7 +91,7 @@ const Profile = () => {
             day: "numeric",
           }),
         }
-        localStorage.setItem("profilePic", JSON.stringify(res.data.profilePicture))
+        // localStorage.setItem("profilePic", JSON.stringify(res.data.profilePicture))
         setProfileData(data)
         setOriginalData(data)
       } catch (err) {
@@ -100,14 +101,46 @@ const Profile = () => {
     fetchProfile()
     fetchJobs()
   }, [])
-  
+
+  useEffect(() => {
+    return () => {
+      if (avatarFile) {
+        URL.revokeObjectURL(profileData.profilePicture)
+      }
+    }
+  }, [avatarFile])
+
   if (!profileData) return null
 
   const handleSave = async () => {
     try {
-      const res = await api.put(`/Users`, profileData)
+      const formData = new FormData()
+      formData.append("name", profileData.name || "")
+      formData.append("bio", profileData.bio || "")
+      formData.append("skills", JSON.stringify(profileData.skills || []))
+      if (avatarFile) {
+        formData.append("profilePicture", avatarFile)
+      }
+      if (resumeFile) {
+        formData.append("resume", resumeFile)
+      }
+      if (!profileData.resume && originalData.resume) {
+        formData.append("removeResume", "true")
+      }
+
+      const res = await api.put(
+        "/users",
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        },
+        { timeout: 60000 },
+      )
+
       setProfileData(res.data)
       setOriginalData(res.data)
+      setAvatarFile(null)
+      setResumeFile(null)
       setIsEditing(false)
     } catch (err) {
       console.error("Update failed:", err)
@@ -142,8 +175,12 @@ const Profile = () => {
                       onChange={(e) => {
                         const file = e.target.files[0]
                         if (!file) return
-                        const preview = URL.createObjectURL(file)
-                        setProfileData({ ...profileData, profilePicture: preview })
+                        setAvatarFile(file)
+                        const previewUrl = URL.createObjectURL(file)
+                        setProfileData({
+                          ...profileData,
+                          profilePicture: previewUrl,
+                        })
                       }}
                     />
                   </label>
@@ -175,6 +212,7 @@ const Profile = () => {
             </div>
 
             <SectionCard title="ทักษะ">
+              {/* skills */}
               {isEditing ? (
                 <input
                   className={inputBase}
@@ -187,7 +225,7 @@ const Profile = () => {
                   }
                 />
               ) : (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 mb-4">
                   {(profileData.skills || []).map((s, i) => (
                     <span key={i} className="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-sm font-semibold">
                       {s}
@@ -195,7 +233,65 @@ const Profile = () => {
                   ))}
                 </div>
               )}
+
+              {/* Resume */}
+              <div className="mt-4">
+                <p className="text-md font-semibold mb-2">Resume</p>
+                {isEditing ? (
+                  profileData.resumeName ? (
+                    <div className="flex items-center justify-between border border-indigo-300 rounded-xl px-4 py-3 bg-indigo-50">
+                      <div className="flex items-center gap-2 text-indigo-700">
+                        <FileText size={16} />
+                        <span className="text-sm font-medium truncate">{profileData.resumeName}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResumeFile(null)
+                          setProfileData({
+                            ...profileData,
+                            resume: null,
+                            resumeName: null,
+                          })
+                        }}
+                        className="text-slate-400 hover:text-red-500 transition"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ) : (
+                    /* 📤 Upload */
+                    <label className="border-2 border-dashed border-indigo-300 rounded-xl p-4 flex items-center justify-center cursor-pointer hover:bg-indigo-50 transition">
+                      <FileText size={16} className="text-indigo-400 mr-2" />
+                      <p className="text-sm text-indigo-600 font-medium">คลิกเพื่ออัปโหลด Resume (PDF)</p>
+                      <input
+                        type="file"
+                        hidden
+                        accept="application/pdf"
+                        onChange={(e) => {
+                          const file = e.target.files[0]
+                          if (!file) return
+
+                          setResumeFile(file)
+                          setProfileData({
+                            ...profileData,
+                            resumeName: file.name,
+                          })
+                        }}
+                      />
+                    </label>
+                  )
+                ) : profileData.resume ? (
+                  <a href={profileData.resume} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-indigo-600 hover:underline text-sm font-medium">
+                    <FileText size={16} />
+                    {profileData.resumeName || "Resume.pdf"}
+                  </a>
+                ) : (
+                  <p className="text-slate-400 text-sm">ยังไม่มี Resume</p>
+                )}
+              </div>
             </SectionCard>
+
             {/* <SectionCard title="ข้อมูลติดต่อ">
               <Field icon={Mail} label="อีเมล">
                 <p>{profileData.email}</p>
@@ -276,9 +372,10 @@ const Profile = () => {
               className="h-[700px] overflow-y-auto"
               overflow={true}
               tab={[
-                { label: "โปรไฟล์ฟรีแลนซ์", key: "freelanceprofile" },
+                { label: "โปรไฟล์", key: "freelanceprofile" },
                 { label: "งาน", key: "myjob" },
-                { label: "รายการโปรด", key: "fav" },
+                { label: "รีวิว", key: "review" },
+                // { label: "รายการโปรด", key: "fav" },
               ]}
             >
               {(activeTab) => (
@@ -287,13 +384,13 @@ const Profile = () => {
                     (freelanceprofile.length === 0 ? (
                       <>
                         <div className="flex justify-between">
-                          <div className="text-xl sm:text-lg flex gap-2 my-2">
-                            <p>โปรไฟล์ฟรีแลนซ์ของฉัน </p>
+                          <div className="text-sm sm:text-lg flex gap-2 my-2">
+                            <p>โปรไฟล์ของฉัน </p>
                             <p className="text-indigo-600">{freelanceprofile.length}</p>
                             <p>โปรไฟล์ </p>
                           </div>
-                          <button onClick={() => setIsPostModalOpen(true)} className="w-full sm:w-32 md:w-36 justify-center flex items-center bg-indigo-600 text-white hover:bg-indigo-800 px-4 py-2.5 rounded-xl font-medium transition-colors shadow-sm">
-                            สร้างโปรไฟล์
+                          <button onClick={() => setIsPostModalOpen(true)} onSuccess={() => {fetchJobs()}} className="w-32 sm:w-32 md:w-36 justify-center flex items-center bg-indigo-600 text-white hover:bg-indigo-800 px-4 py-2.5 rounded-xl font-medium transition-colors shadow-sm">
+                            เพิ่มโปรไฟล์
                           </button>
                         </div>
                         <div className="flex-1 my-20">
@@ -303,13 +400,13 @@ const Profile = () => {
                     ) : (
                       <>
                         <div className="flex justify-between">
-                          <div className="text-xl flex gap-2">
-                            <p>โปรไฟล์ฟรีแลนซ์ของฉัน </p>
+                          <div className="text-sm sm:text-lg flex gap-2 my-2">
+                            <p>โปรไฟล์ของฉัน </p>
                             <p className="text-indigo-600">{freelanceprofile.length}</p>
                             <p>โปรไฟล์ </p>
                           </div>
-                          <button onClick={() => setIsPostModalOpen(true)} className="w-full sm:w-32 md:w-36 justify-center flex items-center bg-indigo-600 text-white hover:bg-indigo-800 px-4 py-2.5 rounded-xl font-medium transition-colors shadow-sm">
-                            สร้างโปรไฟล์
+                          <button onClick={() => setIsPostModalOpen(true)} onSuccess={() => {fetchJobs()}} className="w-32 sm:w-32 md:w-36 justify-center flex items-center bg-indigo-600 text-white hover:bg-indigo-800 px-4 py-2.5 rounded-xl font-medium transition-colors shadow-sm">
+                            เพิ่มโปรไฟล์
                           </button>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -329,7 +426,19 @@ const Profile = () => {
                         ))}
                       </div>
                     ))}
-                  {activeTab === "fav" &&
+                  {activeTab === "review" &&
+                    (reviews.length === 0 ? (
+                      <EmptyState text="คุณยังไม่มีรีวิว" />
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-4">
+                          {reviews.map((review) => (
+                            <ReviewCard key={review._id} review={review} />
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  {/* {activeTab === "fav" &&
                     (favoriteJobs.length === 0 ? (
                       <EmptyState text="ยังไม่มีงานที่บันทึกเป็นรายการโปรด" />
                     ) : (
@@ -341,7 +450,7 @@ const Profile = () => {
                           <FreelancerCard key={freelancer._id} freelancer={freelancer} />
                         ))}
                       </div>
-                    ))}
+                    ))} */}
                 </div>
               )}
             </SectionCard>
@@ -380,53 +489,19 @@ const Profile = () => {
                 ))}
             </SectionCard> */}
 
-            <SectionCard
-              className="h-[300px] bg-transparent"
-              overflow={true}
-              title={"รีวิวจากผู้ว่าจ้าง"}
-              // tab={[
-              //   { label: "รีวิวจากผู้ว่าจ้าง", key: "employer" },
-              //   { label: "รีวิวจากฟรีแลนซ์", key: "freelancer" },
-              // ]}
-            >
-              {/* {(activeTab) => (
-                <div className="space-y-4">
-                  {activeTab === "employer" && employerReviews.map((review) => <ReviewCard key={review._id} review={review} />)}
-                  {activeTab === "freelancer" && freelancerReviews.map((review) => <ReviewCard key={review._id} review={review} />)}
-                </div>
-              )} */}
+            {/* <SectionCard className="h-[300px] bg-transparent" overflow={true} title={"รีวิวจากผู้ว่าจ้าง"}>
               <div className="space-y-4">
-                {employerReviews.map((review) => (
+                {reviews.map((review) => (
                   <ReviewCard key={review._id} review={review} />
                 ))}
               </div>
-            </SectionCard>
+            </SectionCard> */}
           </div>
         </div>
       </main>
     </div>
   )
 }
-
-const Field = ({ icon: Icon, label, children }) => (
-  <div className="flex gap-4 ">
-    <Icon size={18} className="text-indigo-600 mt-1" />
-    <div className="flex-1">
-      <p className="text-sm text-slate-500 mb-1">{label}</p>
-      {children}
-    </div>
-  </div>
-)
-
-const Info = ({ icon: Icon, label, value }) => (
-  <div className="flex gap-4">
-    <Icon size={18} className="text-indigo-600 mt-1" />
-    <div>
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="font-medium">{value || "-"}</p>
-    </div>
-  </div>
-)
 
 const Star = ({ size, className }) => (
   <svg width={size} height={size} className={className} fill="currentColor" viewBox="0 0 20 20">

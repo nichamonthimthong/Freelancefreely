@@ -5,18 +5,15 @@ import { FreelancerCard } from "../Components/Card"
 
 // --- Mock Data ---
 const freelancerCategories = [
-  { name: "Full Stack Developer", count: '' },
-  { name: "Frontend Specialist", count: '' },
-  { name: "Backend Engineer", count: '' },
-  { name: "Mobile Developer", count: '' },
-  { name: "DevOps & Cloud", count: '' },
-  { name: "UI/UX Designer", count: '' },
+  { name: "Full Stack Developer", count: "" },
+  { name: "Frontend Specialist", count: "" },
+  { name: "Backend Engineer", count: "" },
+  { name: "Mobile Developer", count: "" },
+  { name: "DevOps & Cloud", count: "" },
+  { name: "UI/UX Designer", count: "" },
 ]
 
-
-const FilterSection = ({ selectedCategories, selectedLocations, onCategoryChange, onLocationChange, onClearFilters, onApplyFilters }) => {
-  const locations = ["กรุงเทพมหานคร", "เชียงใหม่", "ชลบุรี", "Remote"]
-
+const FilterSection = ({ selectedCategories, onCategoryChange, onClearFilters, onApplyFilters }) => {
   return (
     <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-6 sticky top-24 transform translate-y-0 ">
       <div className="flex items-center justify-between mb-6 border-b pb-4">
@@ -44,19 +41,6 @@ const FilterSection = ({ selectedCategories, selectedLocations, onCategoryChange
         </ul>
       </div>
 
-      {/* Location */}
-      <div>
-        <h4 className="text-base font-semibold text-slate-900 mb-4">สถานที่</h4>
-        <div className="space-y-3">
-          {locations.map((location, idx) => (
-            <label key={idx} className="flex items-center gap-3 cursor-pointer group">
-              <input type="checkbox" checked={selectedLocations.includes(location)} onChange={() => onLocationChange(location)} className="w-5 h-5 rounded-md border-gray-300 text-indigo-600 focus:ring-indigo-500 transition-shadow shadow-sm checked:shadow-indigo-300" />
-              <span className="text-slate-700 text-sm group-hover:text-indigo-600 font-medium">{location}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
       <button onClick={onApplyFilters} className="w-full mt-8 bg-gradient-to-r from-indigo-600 to-cyan-500 text-white py-3 rounded-xl font-bold hover:from-indigo-700 hover:to-cyan-600 transition-all shadow-lg shadow-indigo-500/40 transform hover:scale-[1.01]">
         ใช้ตัวกรอง
       </button>
@@ -64,7 +48,7 @@ const FilterSection = ({ selectedCategories, selectedLocations, onCategoryChange
   )
 }
 
-const HeroSection = () => (
+const HeroSection = ({ searchTerm, onSearchChange, onSearch }) => (
   <div className="bg-slate-950 text-white relative overflow-hidden border-b border-indigo-900/50 min-h-[670px]">
     {/* Background Mesh/Gradient Effect */}
     <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(ellipse at center, #1E3A8A 0%, transparent 80%)" }}></div>
@@ -84,8 +68,10 @@ const HeroSection = () => (
         <div className="pl-5 text-slate-400">
           <Search size={22} />
         </div>
-        <input type="text" placeholder="ค้นหาฟรีแลนซ์, ทักษะ (เช่น React, Node.js, UI/UX)..." className="flex-grow p-3 text-slate-800 focus:outline-none bg-transparent placeholder-slate-400 text-base w-full" />
-        <button className="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3 rounded-full font-bold transition-all shadow-md shadow-indigo-500/50 transform hover:scale-[1.01]">ค้นหา</button>
+        <input type="text" value={searchTerm} onChange={(e) => onSearchChange(e.target.value)} placeholder="ค้นหาฟรีแลนซ์, ทักษะ..." className="flex-grow p-3 text-slate-800 focus:outline-none bg-transparent" />
+        <button onClick={onSearch} className="bg-indigo-600 text-white px-8 py-3 rounded-full">
+          ค้นหา
+        </button>{" "}
       </div>
 
       {/* Popular Skills */}
@@ -109,133 +95,74 @@ const Main = () => {
 
   // State for filters
   const [selectedCategories, setSelectedCategories] = useState([])
-  const [selectedLocations, setSelectedLocations] = useState([])
   const [filteredFreelancers, setFilteredFreelancers] = useState([])
   const [isFilterApplied, setIsFilterApplied] = useState(false)
+  const [searchTerm, setSearchTerm] = useState("")
 
   const [freelancers, setFreelancers] = useState([])
   const [sortBy, setSortBy] = useState("latest")
-  
-  // useEffect(() => {
-  //   const fetchFreelancers = async () => {
-  //     try {
-  //       const res = await api.get("/users/freelancers")
-
-  //       const mapped = res.data.map((u) => ({
-  //         id: u._id,
-  //         name: u.name,
-  //         firstName: u.firstName,
-  //         lastName: u.lastName,
-  //         title: u.experience || "Freelancer",
-  //         rate: u.rate ? `฿${u.rate}/ชม.` : "3,500 บ.",
-  //         experience: u.experience || "-",
-  //         location: u.address || "Remote",
-  //         skills: u.skills || [],
-  //         rating: 4.8,
-  //         completedJobs: 0,
-  //         available: true,
-  //         avatar: `${u.firstName?.[0] ?? ""}${u.lastName?.[0] ?? ""}`,
-  //         banner: u.banner?.[0] || "/src/assets/image/default-banner.png",
-  //       }))
-
-  //       setFreelancers(mapped)
-  //       setFilteredFreelancers(mapped)
-  //     } catch (err) {
-  //       console.error(err)
-  //     }
-  //   }
-
-  //   fetchFreelancers()
-  // }, [])
 
   useEffect(() => {
-  const fetchFreelancers = async () => {
-    try {
-      const res = await api.get("/freelancers")
+    const fetchFreelancers = async () => {
+      try {
+        const res = await api.get("/freelancers")
 
-      const mapped = res.data.map((f) => ({
-        id: f._id,
-        name: `${f.user?.firstName || ""} ${f.user?.lastName || ""}`,
-        title: f.title || "Freelancer",
-        rate: f.rate || 0,
-        experience: f.experience || "-",
-        location: f.location || "Remote",
-        skills: f.skills || [],
-        rating: f.rating || 4.5,
-        completedJobs: f.completedJobs || 0,
-        available: f.isActive ?? true,
-        avatar: f.user?.profilePicture,
-        // banner: f.banner?.[0] || "/src/assets/image/default-banner.png",
-        banner:  "/src/assets/image/default-banner.png",
-        createdAt: f.createdAt,
-      }))
-
-      setFreelancers(mapped)
-      setFilteredFreelancers(mapped)
-    } catch (err) {
-      console.error("โหลด freelancer ไม่สำเร็จ", err)
+        setFreelancers(res.data)
+        setFilteredFreelancers(res.data)
+      } catch (err) {
+        console.error("โหลด freelancer ไม่สำเร็จ", err)
+      }
     }
-  }
 
-  fetchFreelancers()
-}, [])
+    fetchFreelancers()
+  }, [])
 
-
-   useEffect(() => {
-      let sorted = [...filteredFreelancers]
-      if (sortBy === "latest") sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      if (sortBy === "rateLow") sorted.sort((a, b) => a.rate - b.rate)
-      if (sortBy === "rateHigh") sorted.sort((a, b) => b.rate - a.rate)
-      setFilteredFreelancers(sorted)
-    }, [sortBy])
+  useEffect(() => {
+    let sorted = [...filteredFreelancers]
+    if (sortBy === "latest") sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    if (sortBy === "rateLow") sorted.sort((a, b) => a.rate - b.rate)
+    if (sortBy === "rateHigh") sorted.sort((a, b) => b.rate - a.rate)
+    setFilteredFreelancers(sorted)
+  }, [sortBy])
 
   // Handle category checkbox change
   const handleCategoryChange = (categoryName) => {
     setSelectedCategories((prev) => (prev.includes(categoryName) ? prev.filter((cat) => cat !== categoryName) : [...prev, categoryName]))
   }
 
-  // Handle location checkbox change
-  const handleLocationChange = (location) => {
-    setSelectedLocations((prev) => (prev.includes(location) ? prev.filter((loc) => loc !== location) : [...prev, location]))
-  }
-
   const handleClearFilters = () => {
     setSelectedCategories([])
-    setSelectedLocations([])
-    setFilteredFreelancers(freelancers)
+    setSearchTerm("")
+    setFilteredFreelancers(freelancers.filter((f) => f.isActive))
     setIsFilterApplied(false)
   }
 
+
   const handleApplyFilters = () => {
-    let filtered = [...freelancers]
+  let filtered = [...freelancers]
+  filtered = filtered.filter((f) => f.isActive === true)
 
-    if (selectedLocations.length > 0) {
-      filtered = filtered.filter((freelancer) => selectedLocations.includes(freelancer.location))
-    }
-
-    if (selectedCategories.length > 0) {
-      const categorySkillMap = {
-        "Full Stack Developer": ["React", "Node.js", "TypeScript"],
-        "Frontend Specialist": ["React", "Vue.js", "Next.js"],
-        "Backend Engineer": ["Node.js", "Python", "PostgreSQL"],
-        "Mobile Developer": ["React Native", "Flutter", "iOS"],
-        "DevOps & Cloud": ["AWS", "Docker", "Kubernetes"],
-        "UI/UX Designer": ["Figma", "Adobe XD", "Prototyping"],
-      }
-
-      filtered = filtered.filter((freelancer) => {
-        const freelancerSkills = freelancer.skills.map((skill) => skill.toLowerCase())
-        return selectedCategories.some((category) => {
-          const categorySkills = categorySkillMap[category] || []
-          return categorySkills.some((skill) => freelancerSkills.includes(skill.toLowerCase()))
-        })
-      })
-    }
-
-    setFilteredFreelancers(filtered)
-    setIsFilterApplied(true)
-    setIsMobileFilterOpen(false)
+  if (selectedCategories.length > 0) {
+    filtered = filtered.filter((f) =>
+      selectedCategories.includes(f.category)
+    )
   }
+
+  if (searchTerm.trim() !== "") {
+    const keyword = searchTerm.toLowerCase()
+
+    filtered = filtered.filter((f) =>
+      f.title?.toLowerCase().includes(keyword) ||
+      f.category?.toLowerCase().includes(keyword) ||
+      f.description?.toLowerCase().includes(keyword)
+    )
+  }
+
+  setFilteredFreelancers(filtered)
+  setIsFilterApplied(true)
+  setIsMobileFilterOpen(false)
+}
+
 
   return (
     <div className="flex flex-1 flex-col min-h-screen bg-slate-50 font-['Prompt',_sans-serif]">
@@ -247,13 +174,13 @@ const Main = () => {
                 `}
       </style>
 
-      <HeroSection />
+      <HeroSection searchTerm={searchTerm} onSearchChange={setSearchTerm} onSearch={handleApplyFilters} />
 
-      <main className="max-w-7xl mx-2 sm:mx-20 md:32 lg:mx-40 px-4 sm:px-6 lg:px-4 py-14">
+      <main className="max-w-7xl mx-2 sm:mx-20 md:32 lg:mx-32 px-4 sm:px-6 lg:px-4 py-14">
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Sidebar - Desktop */}
           <aside className="lg:w-[300px] hidden lg:block flex-shrink-0 lg:pr-4">
-            <FilterSection selectedCategories={selectedCategories} selectedLocations={selectedLocations} onCategoryChange={handleCategoryChange} onLocationChange={handleLocationChange} onClearFilters={handleClearFilters} onApplyFilters={handleApplyFilters} />
+            <FilterSection selectedCategories={selectedCategories} onCategoryChange={handleCategoryChange} onClearFilters={handleClearFilters} onApplyFilters={handleApplyFilters} />
           </aside>
 
           {/* Mobile Filter Modal */}
@@ -266,7 +193,7 @@ const Main = () => {
                     <X size={24} />
                   </button>
                 </div>
-                <FilterSection selectedCategories={selectedCategories} selectedLocations={selectedLocations} onCategoryChange={handleCategoryChange} onLocationChange={handleLocationChange} onClearFilters={handleClearFilters} onApplyFilters={handleApplyFilters} />
+                <FilterSection selectedCategories={selectedCategories} onCategoryChange={handleCategoryChange} onClearFilters={handleClearFilters} onApplyFilters={handleApplyFilters} />
               </div>
             </div>
           )}
@@ -275,7 +202,7 @@ const Main = () => {
           <section className="flex-grow min-h-[600px]">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
               <div>
-                <h2 className="text-3xl font-extrabold text-slate-800">ฟรีแลนซ์ทั้งหมด</h2>
+                <h2 className="text-3xl font-extrabold text-slate-800">พบงาน</h2>
                 <p className="text-slate-500 text-base mt-1">
                   {isFilterApplied ? (
                     <>
@@ -318,7 +245,7 @@ const Main = () => {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                 {filteredFreelancers.map((freelancer) => (
-                  <FreelancerCard key={freelancer.id} freelancer={freelancer} />
+                  <FreelancerCard key={freelancer._id} freelancer={freelancer} />
                 ))}
               </div>
             )}

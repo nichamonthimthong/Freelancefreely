@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react"
 import { Search, MapPin, Briefcase, Filter, DollarSign, Clock, ChevronDown, Bell, Menu, X, Star, Zap } from "lucide-react"
 import api from "../api/axios"
 import { JobCard } from "../Components/Card"
+import Input from "../Components/Input"
 
 const HeroSection = ({ searchKeyword, setSearchKeyword, selectedType, setSelectedType, selectedCategory, setSelectedCategory, selectedProvince, setSelectedProvince, onSearch, onReset }) => (
   <div className="relative bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white overflow-hidden">
@@ -17,9 +18,10 @@ const HeroSection = ({ searchKeyword, setSearchKeyword, selectedType, setSelecte
           <input value={searchKeyword} onChange={(e) => setSearchKeyword(e.target.value)} className="w-full md:flex-[3] bg-white rounded-full px-4 py-3 text-gray-800 focus:outline-none" placeholder="ค้นหางาน..." />
           <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="w-full md:flex-[1] bg-white rounded-full px-4 py-3 text-gray-800 focus:outline-none">
             <option value="">ลักษณะการจ้าง</option>
-            <option value="Fixed Price">Fixed Price</option>
-            <option value="Hourly">Hourly</option>
-            <option value="Daily">Daily</option>
+            <option value="freelance">ฟรีแลนซ์</option>
+            <option value="contract">สัญญาจ้าง</option>
+            <option value="part-time">พาร์ทไทม์</option>
+            <option value="full-time">งานประจำ</option>
           </select>
           <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="w-full md:flex-[1] bg-white rounded-full px-4 py-3 text-gray-800 focus:outline-none">
             <option value="">หมวดหมู่งาน</option>
@@ -47,12 +49,13 @@ const HeroSection = ({ searchKeyword, setSearchKeyword, selectedType, setSelecte
 )
 
 const PostJobModal = ({ onClose }) => {
+  const [errors, setErrors] = useState({})
   const [form, setForm] = useState({
     title: "",
     description: "",
     type: "",
+    category: "",
     businessType: "",
-    tags: [],
     rate: "",
     endJobDate: "",
     endAt: "",
@@ -61,22 +64,41 @@ const PostJobModal = ({ onClose }) => {
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
-  // const handleTagChange = (e) => {
-  //   setForm({ ...form, [e.target.name]: e.target.value.split(",").map((s) => s.trim()) })
-  // }
+  const validateForm = () => {
+    const newErrors = {}
+    if (!form.title.trim()) newErrors.title = "กรุณากรอกชื่องาน"
+    if (!form.description.trim()) newErrors.description = "กรุณากรอกรายละเอียดงาน"
+    if (!form.type) newErrors.type = "กรุณาเลือกประเภทจ้างงาน"
+    if (!form.category) newErrors.category = "กรุณาเลือกหมวดหมู่งาน"
+    if (!form.businessType.trim()) newErrors.businessType = "กรุณากรอกประเภทธุรกิจ"
+    if (!form.rate) {
+      newErrors.rate = "กรุณากรอกงบประมาณ"
+    } else if (Number(form.rate) <= 0) {
+      newErrors.rate = "งบประมาณต้องมากกว่า 0"
+    }
+    // if (!form.endJobDate) newErrors.endJobDate = "กรุณาเลือกวันส่งมอบงาน"
+    if (!form.endAt) newErrors.endAt = "กรุณาเลือกวันสิ้นสุดประกาศ"
+
+    if (form.endJobDate && form.endAt && form.endAt > form.endJobDate) {
+      newErrors.endAt = "วันสิ้นสุดประกาศต้องน้อยกว่าวันส่งมอบงาน"
+    }
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
 
   const handleSubmit = async () => {
-    const payload = {
-      ...form,
-    }
+    if (!validateForm()) return
+
     try {
-      await api.post("/jobs", payload)
+      await api.post("/jobs", form)
       alert("ประกาศงานสำเร็จ 🎉")
       onClose()
     } catch (err) {
       alert("เกิดข้อผิดพลาด")
     }
   }
+  const today = new Date().toISOString().split("T")[0]
 
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center">
@@ -89,41 +111,46 @@ const PostJobModal = ({ onClose }) => {
         </div>
 
         <div className="space-y-4 flex-1 overflow-y-auto">
-          <input name="title" onChange={handleChange} placeholder="ชื่องาน" className="w-full border rounded-xl px-4 py-3" />
-
-          <textarea name="description" onChange={handleChange} placeholder="รายละเอียดงาน" rows={4} className="w-full border rounded-xl px-4 py-3" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <select name="type" onChange={handleChange} className="w-full border rounded-xl px-4 py-3">
-              <option value="">ประเภทจ้างงาน</option>
-              <option value="full-time">full-time</option>
-              <option value="part-time">part-time</option>
-              <option value="contract">contract</option>
-              <option value="Fixed Price">Fixed Price</option>
-              <option value="Daily">Daily</option>
-            </select>
-            <select name="category" onChange={handleChange} className="w-full border rounded-xl px-4 py-3">
-              <option value="">หมวดหมู่งาน</option>
-              <option value="Full Stack Developer">Full Stack Developer</option>
-              <option value="Frontend Specialist">Frontend Specialist</option>
-              <option value="Mobile Developer">Mobile Developer</option>
-              <option value="DevOps & Cloud">DevOps & Cloud</option>
-              <option value="UI/UX Designer">UI/UX Designer</option>
-            </select>
+          <Input label="หัวข้องาน" name="title" value={form.title} onChange={handleChange} placeholder="เช่น Fullstack Developer" error={errors.title} />
+          <Input as="textarea" label="รายละเอียดงาน" name="description" value={form.description} onChange={handleChange} rows={4} placeholder="อธิบายรายละเอียดงาน" error={errors.description} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              as="select"
+              label="ประเภทจ้างงาน"
+              name="type"
+              value={form.type}
+              error={errors.type}
+              onChange={handleChange}
+              options={[
+                { value: "freelance", label: "ฟรีแลนซ์" },
+                { value: "contract", label: "สัญญาจ้าง" },
+                { value: "part-time", label: "พาร์ทไทม์" },
+                { value: "full-time", label: "งานประจำ" },
+              ]}
+            />
+            <Input
+              as="select"
+              label="หมวดหมู่งาน"
+              name="category"
+              value={form.category}
+              error={errors.category}
+              onChange={handleChange}
+              options={[
+                { value: "Full Stack Developer", label: "Full Stack Developer" },
+                { value: "Frontend Specialist", label: "Frontend Specialist" },
+                { value: "Mobile Developer", label: "Mobile Developer" },
+                { value: "DevOps & Cloud", label: "DevOps & Cloud" },
+                { value: "UI/UX Designer", label: "UI/UX Designer" },
+              ]}
+            />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <input name="businessType" onChange={handleChange} placeholder="ประเภทธุรกิจ" className="w-full border rounded-xl px-4 py-3" />
-            {/* <input name="tags" onChange={handleTagChange} placeholder="Skill tags (React, Node, UI)" className="w-full border rounded-xl px-4 py-3" /> */}
-            <input name="rate" type="number" onChange={handleChange} placeholder="เรท / งบประมาณ - บาท" className="w-full border rounded-xl px-4 py-3" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input label="ประเภทธุรกิจ" name="businessType" value={form.businessType} onChange={handleChange} placeholder="เช่น Startup / Company" error={errors.businessType} />
+            <Input type="number" label="เรท / งบประมาณ (บาท)" name="rate" value={form.rate} onChange={handleChange} placeholder="เช่น 30000" error={errors.rate} />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex flex-col">
-              <text className="text-black p-1">ส่งมอบงานภายใน</text>
-              <input name="endJobDate" type="date" onChange={handleChange} className="border rounded-xl px-4 py-3" />
-            </div>
-            <div className="flex flex-col">
-              <text className="text-black p-1">สิ้นสุดประกาศ</text>
-              <input name="endAt" type="date" onChange={handleChange} className="border rounded-xl px-4 py-3" />
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input type="date" label="ส่งมอบงานภายใน" name="endJobDate" value={form.endJobDate} onChange={handleChange} min={today} error={errors.endJobDate} />
+            <Input type="date" label="สิ้นสุดประกาศ" name="endAt" value={form.endAt} onChange={handleChange} min={today} max={form.endJobDate} error={errors.endAt} />
           </div>
 
           <button onClick={handleSubmit} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-bold shadow-lg transition">
@@ -218,7 +245,7 @@ const App = () => {
       {isPostModalOpen && (
         <PostJobModal
           onClose={() => {
-            setIsPostModalOpen(false), fetchJobs()
+            ;(setIsPostModalOpen(false), fetchJobs())
           }}
         />
       )}

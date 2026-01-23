@@ -1,14 +1,53 @@
-import { Link, useNavigate } from "react-router-dom"
-import { Briefcase, User, LogOut, Settings, MessageCircleMore, Heart } from "lucide-react"
+import { Link, useLocation, useNavigate } from "react-router-dom"
+import { Briefcase, User, LogOut, Settings, MessageCircleMore, Heart, Bell } from "lucide-react"
 import { useState, useRef, useEffect } from "react"
+import api from "../api/axios"
+import NotificationModal from "./NotificationModal"
 
-const Navbar = () => {
+const Navbar = ({ socket }) => {
   const navigate = useNavigate()
   const [openProfile, setOpenProfile] = useState(false)
   const dropdownRef = useRef(null)
+  const location = useLocation()
+  const isJobboard = location.pathname === "/jobboard"
 
   const user = JSON.parse(localStorage.getItem("user"))
-  // const profilePic = JSON.parse(localStorage.getItem("profilePic")) || ''
+  const [profilePicture, setProfilePic] = useState("")
+
+  const [open, setOpen] = useState(false)
+  const [notifications, setNotifications] = useState([])
+
+  useEffect(() => {
+    if (!socket?.current) return
+
+    api.get("/notifications").then((res) => setNotifications(res.data))
+
+    const handler = (noti) => {
+      setNotifications((prev) => [noti, ...prev])
+    }
+
+    socket.current.on("notification", handler)
+
+    return () => {
+      socket.current.off("notification", handler)
+    }
+  }, [socket])
+
+  const unread = notifications.filter((n) => !n.isRead).length
+
+
+  useEffect(() => {
+  const syncProfilePic = () => {
+    const pic = localStorage.getItem("profilePic")
+    setProfilePic(pic ? JSON.parse(pic) : "")
+  }
+
+  window.addEventListener("storage", syncProfilePic)
+  syncProfilePic()
+
+  return () => window.removeEventListener("storage", syncProfilePic)
+}, [])
+
 
   const handleLogout = () => {
     setOpenProfile(false)
@@ -17,7 +56,7 @@ const Navbar = () => {
     navigate("/login")
   }
 
-  // ✅ click นอก dropdown ให้ปิด
+  // click นอก dropdown ให้ปิด
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -63,17 +102,31 @@ const Navbar = () => {
               </>
             ) : (
               <div ref={dropdownRef} className="relative flex gap-4 items-center">
-                <Link to="/jobboard" onClick={() => setOpenProfile(false)} className="text-gray-300 hover:text-indigo-400">
+                <Link to="/jobboard" onClick={() => setOpenProfile(false)} className={`${isJobboard ? "text-indigo-400 font-semibold" : "text-gray-300 hover:text-indigo-400"}`}>
                   Jobboard
                 </Link>
+
                 <span className="h-6 border-1 border-gray-700" />
                 {/* chat */}
                 <Link to="/chat" className="text-gray-300 hover:text-indigo-400">
                   <MessageCircleMore size={20} />
                 </Link>
+                <button onClick={() => setOpen(!open)} className="relative">
+                  <Bell />
+                  {unread > 0 && <span className="absolute -top-1 -right-1 bg-red-500 text-xs text-white px-1 rounded-full">{unread}</span>}
+                </button>
+                {open && (
+                  <NotificationModal
+                    notifications={notifications}
+                    onClose={() => {
+                      setOpen(false)
+                      api.post("/notifications/read")
+                    }}
+                  />
+                )}
                 {/* Avatar */}
                 <button onClick={() => setOpenProfile(!openProfile)} className="w-9 h-9 rounded-full overflow-hidden bg-indigo-600 flex items-center justify-center hover:bg-indigo-500">
-                  {user?.profilePicture ? <img src={profilePic} alt="profile" className="w-full h-full object-cover" /> : <User size={18} className="text-white" />}
+                  {profilePicture ? <img src={profilePicture} alt="profile" className="w-full h-full object-cover" /> : <User size={18} className="text-white" />}
                 </button>
 
                 {/* Dropdown */}

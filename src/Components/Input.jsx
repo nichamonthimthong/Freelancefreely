@@ -5,16 +5,10 @@ const baseStyle = `
   w-full bg-slate-50 border rounded-xl text-slate-900
   focus:outline-none focus:ring-2 transition-all duration-200
 `
+const errorStyle = `border-red-300 focus:border-red-500 focus:ring-red-200 bg-red-50/30`
+const normalStyle = `border-slate-200 focus:border-indigo-500 focus:ring-indigo-200 hover:border-slate-300`
 
-const errorStyle = `
-  border-red-300 focus:border-red-500 focus:ring-red-200 bg-red-50/30
-`
-
-const normalStyle = `
-  border-slate-200 focus:border-indigo-500 focus:ring-indigo-200 hover:border-slate-300
-`
-
-export default function Input({ as = "input", label, name, value, onChange, type = "text", placeholder, icon: Icon, error, options = [], rows = 3, passwordToggle = false }) {
+export default function Input({ as = "input", label, name, value, onChange, type = "text", placeholder, icon: Icon, error, options = [], rows = 3, passwordToggle = false, min, max, }) {
   const [showPassword, setShowPassword] = useState(false)
 
   /* ---------- RADIO ---------- */
@@ -41,9 +35,11 @@ export default function Input({ as = "input", label, name, value, onChange, type
     value,
     onChange,
     placeholder,
+    min,
+    max,
     className: `
       ${baseStyle}
-      pl-10 pr-${passwordToggle ? "10" : "4"} py-3
+      ${Icon ? "pl-10" : "pl-4"} pr-${passwordToggle ? "10" : "4"} py-3
       ${error ? errorStyle : normalStyle}
     `,
   }
@@ -63,7 +59,14 @@ export default function Input({ as = "input", label, name, value, onChange, type
         {as === "input" && <input {...commonProps} type={passwordToggle ? (showPassword ? "text" : "password") : type} />}
 
         {/* TEXTAREA */}
-        {as === "textarea" && <textarea {...commonProps} rows={rows} className={`${commonProps.className} resize-none`} />}
+        {as === "textarea" && (
+          <textarea {...commonProps} rows={rows} className={`${commonProps.className} auto-grow resize-y transition-[height] duration-200 ease-in-out`}
+            // onInput={(e) => {
+            //   e.target.style.height = "auto"
+            //   e.target.style.height = e.target.scrollHeight + "px"
+            // }}
+          />
+        )}
 
         {/* SELECT */}
         {as === "select" && (

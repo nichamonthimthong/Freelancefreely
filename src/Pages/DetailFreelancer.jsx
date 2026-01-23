@@ -1,149 +1,194 @@
 import { useState, useEffect } from "react"
-import { ArrowLeft, MapPin, Clock, DollarSign, Briefcase, Star, CheckCircle, MessageCircle, Heart } from "lucide-react"
+import { ArrowLeft, MapPin, Clock, DollarSign, Briefcase, Star, CheckCircle, MessageCircle, Heart, User } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
 import BackButton from "../Components/BackButton"
+import api from "../api/axios"
+import { ReviewCard } from "../Components/Card"
+
+// Helper Component: สำหรับแสดงบาร์คะแนนย่อย
+const RatingBar = ({ label, score }) => (
+  <div className="flex items-center gap-3 text-sm">
+    <span className="w-28 text-slate-600 font-medium">{label}</span>
+    <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+      <div className="h-full bg-yellow-400 rounded-full" style={{ width: `${(score / 5) * 100}%` }} />
+    </div>
+    <span className="text-slate-800 font-bold w-6 text-right">{score?.toFixed(1)}</span>
+  </div>
+)
 
 const DetailFreelancer = () => {
   const { id } = useParams()
-  // const [isFavorite, setIsFavorite] = useState(false);
+  const [freelancers, setFreelancers] = useState(null)
+  const [reviews, setReviews] = useState([])
+  const [stats, setStats] = useState({
+    avgRating: 0,
+    totalReviews: 0,
+    avgSpeed: 0,
+    avgService: 0,
+    avgExpertise: 0,
+    avgValue: 0,
+  })
 
-  // // โหลดรายการโปรดจาก localStorage เมื่อ component mount
-  // useEffect(() => {
-  //   const savedFavorites = localStorage.getItem('favoriteJobs');
-  //   if (savedFavorites) {
-  //     const parsed = JSON.parse(savedFavorites);
-  //     setIsFavorite(parsed.some(job => job.id === id));
-  //   }
-  // }, [id]);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // ดึงข้อมูล Freelancer
+        const freelancerRes = await api.get(`/freelancers/detail/${id}`)
+        setFreelancers(freelancerRes.data)
 
-  // // ฟังก์ชันสำหรับเพิ่ม/ลบรายการโปรด
-  // const toggleFavorite = () => {
-  //   const savedFavorites = localStorage.getItem('favoriteJobs');
-  //   const favorites = savedFavorites ? JSON.parse(savedFavorites) : [];
+        // ดึงข้อมูล Stats และ Reviews พร้อมกัน
+        const [statsRes, reviewsRes] = await Promise.all([
+          api.get(`/reviews/${freelancerRes.data.user}/rating`),
+          api.get(`/reviews/${freelancerRes.data.user}`),
+        ])
+        // เช็คว่า statsRes มีข้อมูลไหม ถ้าไม่มีให้ใช้ค่า default
+        setStats(statsRes.data || { avgRating: 0, totalReviews: 0 })
+        setReviews(reviewsRes.data || [])
+      } catch (err) {
+        console.error("โหลดข้อมูลไม่สำเร็จ", err)
+      }
+    }
 
-  //   const jobData = {
-  //     id: id,
-  //     title: "สร้าง Landing Page สำหรับ SaaS Product",
-  //     company: "StartupX",
-  //     budget: "฿30,000 – 45,000",
-  //     location: "Remote",
-  //     type: "Fixed Price"
-  //   };
-
-  //   let updatedFavorites;
-  //   if (isFavorite) {
-  //     // ลบออกจากรายการโปรด
-  //     updatedFavorites = favorites.filter(job => job.id !== id);
-  //     setIsFavorite(false);
-  //   } else {
-  //     // เพิ่มเข้าไปในรายการโปรด
-  //     updatedFavorites = [...favorites, jobData];
-  //     setIsFavorite(true);
-  //   }
-
-  //   localStorage.setItem('favoriteJobs', JSON.stringify(updatedFavorites));
-  //   // Trigger custom event เพื่อให้ Navbar อัพเดทจำนวนรายการโปรด
-  //   window.dispatchEvent(new Event('favoritesUpdated'));
-  // };
-
-  const images = [
-    "https://images.unsplash.com/photo-1522202176988-66273c2fd55f",
-    "https://images.unsplash.com/photo-1498050108023-c5249f4df085",
-    "https://images.unsplash.com/photo-1555066931-4365d14bab8c",
-    "https://images.unsplash.com/photo-1519389950473-47ba0277781c",
-    "https://images.unsplash.com/photo-1531297484001-80022131f5a1",
-  ]
+    fetchData()
+  }, [id])
 
   const [currentIndex, setCurrentIndex] = useState(0)
   const [openPreview, setOpenPreview] = useState(false)
 
   return (
     <div className="min-h-screen flex flex-1 bg-slate-50">
-      <main className="px-4 sm:px-6 lg:px-8 pt-5 pb-12 mx-4 md:mx-25">
+      <main className="px-4 sm:px-6 lg:px-8 pt-5 pb-12 mx-4 md:mx-25 w-full max-w-7xl mx-auto">
         <BackButton />
 
         {/* Image Banner */}
         <div className="bg-white rounded-3xl border border-gray-100 p-4 mb-8 lg:px-40">
           <div className="relative aspect-video overflow-hidden rounded-2xl group">
-            <img src={images[currentIndex]} alt="banner" className="w-full h-full object-cover cursor-pointer" onClick={() => setOpenPreview(true)} />
+            <img src={freelancers?.banners?.[currentIndex]?.url} alt="banner" className="w-full h-full object-cover cursor-pointer" onClick={() => setOpenPreview(true)} />
 
-            {/* Left */}
-            <button onClick={() => setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1))} className="absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition">
-              ‹
-            </button>
-
-            {/* Right */}
-            <button onClick={() => setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1))} className="absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition">
-              ›
-            </button>
+            {/* Navigation Buttons */}
+            {freelancers?.banners?.length > 1 && (
+              <>
+                <button onClick={() => setCurrentIndex((prev) => (prev === 0 ? freelancers?.banners.length - 1 : prev - 1))} className="absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-black/60">
+                  ‹
+                </button>
+                <button onClick={() => setCurrentIndex((prev) => (prev === freelancers?.banners.length - 1 ? 0 : prev + 1))} className="absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-black/60">
+                  ›
+                </button>
+              </>
+            )}
           </div>
 
           {/* Thumbnails */}
-          <div className="flex gap-3 mt-4 justify-center">
-            {images.map((img, index) => (
-              <button key={index} onClick={() => setCurrentIndex(index)} className={`w-20 h-12 rounded-lg overflow-hidden border-2 transition ${currentIndex === index ? "border-indigo-600" : "border-transparent opacity-60 hover:opacity-100"}`}>
-                <img src={img} className="w-full h-full object-cover" />
-              </button>
-            ))}
-          </div>
+          {freelancers?.banners?.length > 1 && (
+            <div className="flex gap-3 mt-4 justify-center overflow-x-auto py-2">
+              {freelancers?.banners.map((img, index) => (
+                <button key={index} onClick={() => setCurrentIndex(index)} className={`w-20 h-12 flex-shrink-0 rounded-lg overflow-hidden border-2 transition ${currentIndex === index ? "border-indigo-600" : "border-transparent opacity-60 hover:opacity-100"}`}>
+                  <img src={img?.url} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
+
         {openPreview && (
-          <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center" onClick={() => setOpenPreview(false)}>
-            <img src={images[currentIndex]} className="max-w-[90%] max-h-[90%] rounded-xl" onClick={(e) => e.stopPropagation()} />
+          <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4" onClick={() => setOpenPreview(false)}>
+            <img src={freelancers?.banners?.[currentIndex]?.url} className="max-w-full max-h-full rounded-lg shadow-2xl" onClick={(e) => e.stopPropagation()} />
+            <button className="absolute top-4 right-4 text-white p-2" onClick={() => setOpenPreview(false)}>
+              ✕
+            </button>
           </div>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left: Job Content */}
           <section className="lg:col-span-2 space-y-8">
-            <div className="bg-white rounded-3xl border border-gray-100 p-8 min-h-[500px] shadow-sm">
-              <div className="flex-1 ">
-                <h1 className="text-3xl font-extrabold text-slate-800 mb-3">สร้าง Landing Page สำหรับ SaaS Product</h1>
+            <div className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm min-h-[400px]">
+              <div className="flex-1">
+                <h1 className="text-2xl font-bold text-slate-800 mb-3">{freelancers?.title || "ไม่ระบุชื่อบริการ"}</h1>
                 <div className="flex items-center gap-3 text-slate-500 text-sm">
-                  <span className="flex items-center gap-1">
-                    <Star size={14} className="text-yellow-400 fill-yellow-400" /> ออกแบบ Ux/Ui
-                  </span>
-                  {/* <span className="flex items-center gap-1">
-                      <Clock size={14} /> Fixed Price
-                    </span> */}
-                  <span className="flex items-center gap-1">
-                    <p>ขายแล้ว : </p>
-                    <p>3 </p>
+                  <span className="flex items-center gap-1 bg-slate-100 px-3 py-1 rounded-full">
+                    <Briefcase size={14} />
+                    {freelancers?.category}
                   </span>
                 </div>
               </div>
-              <hr className="border-gray-200 my-6" />
-              <h2 className="text-xl font-bold text-slate-800 mb-4">รายละเอียดงาน</h2>
-              <p className="text-slate-600 leading-relaxed">ต้องการฟรีแลนซ์ที่มีประสบการณ์พัฒนาเว็บไซต์ด้วย React และ Tailwind CSS เพื่อสร้าง Landing Page สำหรับ SaaS Product เน้นความเร็ว โหลดไว และ UX ที่ดี</p>
+              <hr className="border-gray-100 my-6" />
+              <h2 className="text-lg font-bold text-slate-800 mb-4">รายละเอียดงาน</h2>
+              <p className="text-slate-600 font-medium text-sm leading-relaxed whitespace-pre-line">{freelancers?.description}</p>
+            </div>
+
+            {/* 2. Review Section (New!) */}
+            <div className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm">
+              <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                รีวิวจากผู้ว่าจ้าง
+                <span className="text-sm font-normal text-slate-400">({stats.totalReviews} รีวิว)</span>
+              </h2>
+
+              {stats.totalReviews > 0 ? (
+                <>
+                  {/* Stats Dashboard */}
+                  <div className="bg-slate-50 rounded-2xl p-6 mb-8 flex flex-col md:flex-row gap-8 items-center md:items-start">
+                    {/* Overall Score */}
+                    <div className="flex flex-col items-center justify-center min-w-[120px]">
+                      <div className="text-5xl font-extrabold text-slate-800 mb-1">{stats.avgRating}</div>
+                      <div className="flex gap-1 mb-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star key={star} size={16} className={`fill-current ${star <= Math.round(stats.avgRating) ? "text-yellow-400" : "text-gray-300"}`} />
+                        ))}
+                      </div>
+                      <span className="text-xs text-slate-500">คะแนนเฉลี่ยรวม</span>
+                    </div>
+
+                    {/* Breakdown Bars */}
+                    <div className="flex-1 w-full space-y-2 border-l border-gray-200 md:pl-8 border-t md:border-t-0 pt-4 md:pt-0">
+                      <RatingBar label="ความรวดเร็ว" score={stats.avgSpeed} />
+                      <RatingBar label="การบริการ" score={stats.avgService} />
+                      <RatingBar label="ฝีมือ/เชี่ยวชาญ" score={stats.avgExpertise} />
+                      <RatingBar label="ความคุ้มค่า" score={stats.avgValue} />
+                    </div>
+                  </div>
+
+                  {/* Review List Loop */}
+                  <div className="space-y-2">
+                    {reviews.map((review) => (
+                      <ReviewCard key={review._id} review={review} />
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <div className="text-center py-10 text-slate-400 bg-slate-50 rounded-2xl">
+                  <MessageCircle size={48} className="mx-auto mb-3 opacity-20" />
+                  <p>ยังไม่มีรีวิวสำหรับงานนี้</p>
+                </div>
+              )}
             </div>
           </section>
 
-          {/* Right: Sidebar */}
+          {/* --- Right Column: Sidebar --- */}
           <aside className="space-y-6">
-            {/* Salary */}
-            <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
-              <div className="flex items-center gap-3 mb-4 justify-between px-0.5">
-                <span className="text-xl font-extrabold text-slate-800">ราคาเริ่มต้น</span>
-                <span className="text-xl font-extrabold text-indigo-600">฿3,000</span>
+            <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm sticky top-6">
+              <div className="flex items-center gap-3 mb-6 justify-between px-0.5">
+                <span className="text-lg font-bold text-slate-700">ราคาเริ่มต้น</span>
+                <span className="text-2xl font-bold text-indigo-600">฿ {Number(freelancers?.rate || 0).toLocaleString()}</span>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <Link to={`/job/${id}/apply`} className="bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 transition-colors flex items-center justify-center gap-2">
-                  สมัครงานนี้
-                </Link>
-                <Link to="/chat" className="bg-slate-100 text-slate-700 py-3 rounded-xl font-bold hover:bg-slate-200 transition-colors flex items-center justify-center gap-2">
-                  <MessageCircle size={18} />
-                  แชท
-                </Link>
-              </div>
-            </div>
 
-            <div className="bg-white rounded-3xl border border-gray-100 p-6">
-              <h3 className="font-bold text-slate-800 mb-4">รีวิว</h3>
-              <div className="flex items-center gap-3 mb-2">
-                {/* <Briefcase size={18} className="text-indigo-600" /> */}
-                {/* <span className="font-semibold">StartupX</span> */}
+              <div className="grid gap-3">
+                <Link to={`/job/${id}/apply`} className="bg-indigo-600 text-white py-3.5 rounded-xl font-bold hover:bg-indigo-700 transition-shadow shadow-lg shadow-indigo-200 flex items-center justify-center gap-2">
+                  สมัครงานนี้ (จ้าง)
+                </Link>
+                <Link to="/chat" className="bg-white border border-gray-200 text-slate-700 py-3.5 rounded-xl font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
+                  <MessageCircle size={18} />
+                  ทักแชทสอบถาม
+                </Link>
               </div>
-              {/* <p className="text-slate-600 text-sm">บริษัท Startup ด้าน SaaS ที่เน้นการพัฒนาผลิตภัณฑ์คุณภาพสูง</p> */}
+
+              {/* Security Badge */}
+              <div className="mt-6 pt-6 border-t border-gray-100 flex items-start gap-3">
+                <CheckCircle className="text-green-500 shrink-0 mt-0.5" size={18} />
+                <div>
+                  <h4 className="text-sm font-bold text-slate-700">การันตีโดยระบบ</h4>
+                  <p className="text-xs text-slate-500 mt-1">งานของคุณจะถูกคุ้มครองจนกว่างานจะเสร็จสมบูรณ์</p>
+                </div>
+              </div>
             </div>
           </aside>
         </div>

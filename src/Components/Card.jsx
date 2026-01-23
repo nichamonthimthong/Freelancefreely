@@ -1,75 +1,85 @@
 import React, { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { Star, DollarSign, Clock, Award, Zap } from "lucide-react"
+import { Star, DollarSign, Clock, User, Calendar, Briefcase } from "lucide-react"
 import api from "../api/axios"
+import { FormatDate } from "../utils/Format"
 
 export const JobCard = ({ job }) => {
-  const getStatusBadge = (status) => {
-    if (status === "in_progress") {
-      return (
-        <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold">
-          กำลังทำ
-        </span>
-      )
-    }
-    if (status === "completed") {
-      return (
-        <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">
-          เสร็จสิ้น
-        </span>
-      )
-    }
-    return null
+  const formatMoney = (amount) => Number(amount).toLocaleString("th-TH")
+
+  const formatDate = (dateString) => {
+    if (!dateString) return "-"
+    return new Date(dateString).toLocaleDateString("th-TH", {
+      day: "numeric",
+      month: "short",
+      year: "2-digit",
+    })
   }
-  
+
+  const getStatusBadge = (status) => {
+    const styles = {
+      in_progress: "bg-amber-100 text-amber-700 border-amber-200",
+      completed: "bg-emerald-100 text-emerald-700 border-emerald-200",
+      open: "bg-blue-50 text-blue-600 border-blue-100",
+    }
+    const labels = {
+      in_progress: "กำลังทำ",
+      completed: "เสร็จสิ้น",
+      open: "รับสมัคร",
+    }
+    const currentStatus = status || "open"
+
+    return <span className={`px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold border whitespace-nowrap ${styles[currentStatus] || "bg-gray-100 text-gray-600"}`}>{labels[currentStatus] || currentStatus}</span>
+  }
+
   return (
-    <Link to={`/job/${job._id}`} className="block">
-      <div className="group bg-white rounded-3xl border border-gray-100 p-6 hover:shadow-2xl hover:shadow-indigo-100/70 transition-all duration-300 cursor-pointer flex flex-col h-full relative overflow-hidden transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-indigo-400">
-        {/* Urgent Badge */}
-        {/* {job.urgent && (
-        <div className="absolute top-0 right-0 p-3 bg-gradient-to-br from-rose-500 to-red-600 text-white text-xs font-bold rounded-tr-3xl rounded-bl-xl shadowmd flex items-center gap-1">
-          <Zap size={14} className="animate-pulse" />
-          URGENT
+    <Link to={`/job/${job._id}`} className="block h-full group">
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200 p-4 sm:p-5 hover:shadow-xl hover:border-indigo-200 transition-all duration-300 cursor-pointer flex flex-col h-full relative overflow-hidden">
+        {/* Header: Date & Status */}
+        <div className="flex justify-between items-center mb-2 sm:mb-3">
+          <div className="flex items-center gap-1 text-slate-400 text-[10px] sm:text-xs font-medium bg-slate-50 px-1.5 py-0.5 rounded-md">
+            <Calendar size={12} className="sm:w-3.5 sm:h-3.5" />
+            <span className="truncate">เมื่อ: {formatDate(job.createdAt)}</span>
+          </div>
+          <div className="ml-2">{getStatusBadge(job.status)}</div>
         </div>
-      )} */}
 
-        {job.status && (
-          <div className="absolute top-4 right-4 z-10">
-            {getStatusBadge(job.status)}
-          </div>
-        )}
-
-        <div className="flex-grow">
-          <h3 className="text-xl font-extrabold text-slate-800 mb-2 group-hover:text-indigo-600 transition-colors line-clamp-2">{job.title}</h3>
-          <p className="text-slate-500 text-sm mb-4 flex items-center gap-1 font-medium">
-            <Star size={14} className="text-yellow-400 fill-yellow-400" />
-            {job.company}
-          </p>
-          <div className="bg-indigo-50/70 px-4 py-2.5 rounded-xl mb-4 font-bold text-lg border border-indigo-100 text-slate-900">
-            <div className="flex items-center gap-2">
-              <DollarSign size={20} className="text-indigo-600" />
-              {job.rate}
-            </div>
-          </div>
-          <div className="flex items-center gap-3 text-sm text-slate-600">
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 text-cyan-700 font-semibold">
-              <Clock size={14} />
-              {job.type}
-            </div>
-          </div>
+        {/* Title & Description */}
+        <div className="mb-3 sm:mb-4">
+          <h3 className="text-base sm:text-lg font-bold text-slate-800 group-hover:text-indigo-600 transition-colors line-clamp-2 leading-tight mb-1">{job.title}</h3>
+          <p className="text-slate-500 text-xs sm:text-sm line-clamp-2 h-8 sm:h-10 overflow-hidden">{job.description || "ไม่มีรายละเอียดเพิ่มเติม"}</p>
         </div>
-        {/* Tags */}
-        <div className="pt-5 border-t border-gray-50 mt-auto">
-          <div className="flex flex-wrap gap-2">
-            {job.tags.map((tag, idx) => (
-              <span
-                key={idx}
-                className="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 px-3 py-1 rounded-full
-              hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-600 transition-colors"
-              >
-                {tag}
-              </span>
-            ))}
+
+        {/* Tags Row: Category & Type */}
+        <div className="flex flex-wrap gap-2 mb-3 sm:mb-4">
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[10px] sm:text-xs font-semibold">
+            <Briefcase size={12} className="sm:w-3.5 sm:h-3.5" />
+            <span className="truncate max-w-[100px] sm:max-w-none">{job.category}</span>
+          </span>
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-cyan-50 text-cyan-700 text-[10px] sm:text-xs font-semibold capitalize">
+            <Clock size={12} className="sm:w-3.5 sm:h-3.5" />
+            {job.type}
+          </span>
+        </div>
+
+        {/* Divider (Dotted line ดูเบากว่า) */}
+        <div className="border-t border-dashed border-gray-200 mt-auto mb-3 sm:mb-4"></div>
+
+        {/* Footer: Deadline & Price */}
+        <div className="flex items-end justify-between gap-2">
+          {/* Left: Deadline */}
+          <div className="flex flex-col">
+            <span className="text-[10px] uppercase text-slate-400 font-bold tracking-wider">ปิดรับ</span>
+            <span className="text-xs sm:text-sm font-medium text-slate-600">{formatDate(job.endAt)}</span>
+          </div>
+
+          {/* Right: Price */}
+          <div className="text-right flex-shrink-0">
+            <div className="flex items-center justify-end gap-0.5 text-emerald-600 font-bold text-base sm:text-lg">
+              <DollarSign size={16} strokeWidth={2.5} className="sm:w-[18px] sm:h-[18px]" />
+              {formatMoney(job.rate)}
+            </div>
+            <span className="text-[10px] text-slate-400 block -mt-1">บาท</span>
           </div>
         </div>
       </div>
@@ -79,60 +89,48 @@ export const JobCard = ({ job }) => {
 
 export const FreelancerCard = ({ freelancer }) => {
   const navigate = useNavigate()
-
   return (
     <div
-      onClick={() => navigate(`/detailfreelancer/${freelancer.id}`)}
-      className="bg-white rounded-3xl overflow-hidden border border-gray-100
+      onClick={() => navigate(`/detailfreelancer/${freelancer._id}`)}
+      className="bg-white rounded-xl overflow-hidden border border-gray-100
                     hover:shadow-2xl hover:shadow-indigo-100/60
                     transition-all cursor-pointer group"
     >
       {/* Banner */}
-      <div className="relative h-44 overflow-hidden rounded-t-3xl">
-        {/* <img src={freelancer.banner} alt={freelancer.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" /> */}
-        <img src="/src/assets/image/default-banner.png" alt={freelancer.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+      <div className="relative h-44 overflow-hidden rounded-xl">
+        <img src={freelancer?.banners?.[0]?.url || "/src/assets/image/default-banner.png"} alt={freelancer.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
       </div>
 
       {/* Content */}
-      <div className="-mt-8 relative z-10">
+      <div className="-mt-7 relative z-10">
         <div
           className="
-          bg-white
-          rounded-t-[28px]
+          bg-slate-50
+          rounded-xl
           px-5 pt-4 pb-2
           border-t border-gray-100
           shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.15)]
         "
         >
           {/* Header */}
-          <div className="flex items-center gap-4 mb-3">
-            <span>{freelancer.title || 'title'}</span>
-
-            {/* <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white flex items-center justify-center text-lg font-bold">{freelancer.avatar}</div> */}
-            {/* <ProfileCard userId={freelancer.user} /> */}
+          <div className="flex items-center gap-4 mb-1.5">
+            <span>{freelancer.title || "title"}</span>
           </div>
 
           {/* Stats */}
           <div className="flex items-center gap-4 text-sm text-slate-600">
             <div className="flex items-center gap-1">
               <Star size={14} className="text-yellow-400 fill-yellow-400" />
-              <span>{freelancer.rating}</span>
-            </div>
-
-            <div className="flex items-center gap-1">
-              <Award size={14} />
-              <span>{freelancer.completedJobs} งาน</span>
-            </div>
-
-            <div className="flex items-center gap-1">
-              <Clock size={14} />
-              <span>{freelancer.experience}</span>
+              <span>{freelancer.rating || "0.0"}</span>
             </div>
           </div>
 
           {/* Rate */}
-          <div className="flex justify-end mt-8">
-            <div className="flex items-center gap-2 text-indigo-600 text-sm font-medium">
+          <div className="flex justify-between mt-8">
+            <div className="flex-1">
+              <ProfileCard userId={freelancer.user} />
+            </div>
+            <div className="flex items-center gap-2 text-indigo-600 text-[13px] font-medium">
               <span className=" text-slate-500 ">เริ่มต้น:</span>
               <span>{freelancer.rate}</span>
             </div>
@@ -144,26 +142,25 @@ export const FreelancerCard = ({ freelancer }) => {
 }
 
 export const ReviewCard = ({ review }) => {
-  if(!review) return
-
+  if (!review) return
   return (
-    <div className="flex flex-col justify-between  bg-white rounded-3xl p-6 shadow-sm">
-      <div className="flex justify-between">
-        <div className="flex items-center gap-4 mb-4">
-          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-500 text-white flex items-center justify-center text-lg font-bold">{review.avatar}</div>
-          <div>
-            <h4 className="font-bold text-slate-800">{review.name}</h4>
-            <p className="text-sm text-slate-500">{review.createDate}</p>
-          </div>
+    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
+      <div className="flex justify-between items-start mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <ProfileCard userId={review.reviewer?._id} />
+          <span className="text-xs text-gray-400 mt-0.5 block">{FormatDate(review.createdAt)}</span>
         </div>
-        <div className="flex items-center gap-1 mb-3">
-          {[...Array(5)].map((_, i) => (
-            <Star key={i} size={16} className={`fill-yellow-400 ${i < review.rating ? "text-yellow-400" : "text-gray-300"}`} />
-          ))}
+
+        <div className="flex items-center bg-yellow-50 px-2 py-1 rounded-lg border border-yellow-100">
+          <Star size={14} className="fill-yellow-400 text-yellow-400 mr-1" />
+          <span className="font-bold text-yellow-700 text-sm">{review.rating?.toFixed(1)}</span>
         </div>
       </div>
 
-      <p className="text-slate-600 text-sm">{review.comment}</p>
+      <div className="pl-0 sm:pl-[3.25rem]">
+        {" "}
+        <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line">{review.comment || "ไม่มีความคิดเห็นเพิ่มเติม"}</p>
+      </div>
     </div>
   )
 }
@@ -180,15 +177,15 @@ export const ProfileCard = ({ userId }) => {
         console.error("Failed to fetch jobs", err)
       }
     }
-    fetchProfile();
-  },[userId])
+    fetchProfile()
+  }, [userId])
 
   return (
     <Link to={`/profile/${profileData._id}`} className="rounded-xl">
       <div className="flex items-center gap-2 ">
-        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-500 text-white flex items-center justify-center text-lg font-bold">{profileData.name?.[0] || 'undefind'?.[0]}</div>
+        {profileData.profilePicture ? <img src={profileData.profilePicture} alt="profile" className="w-8 h-8 rounded-full bg-indigo-500 from-indigo-500 to-cyan-500 text-white flex items-center justify-center text-lg font-bold" /> : <User size={18} className="text-white" />}
         <div>
-          <h4 className="font-medium text-slate-700">{profileData.name || 'undefind'}</h4>
+          <h4 className="text-slate-700">{profileData.name || "undefind"}</h4>
           {/* <p className="text-sm text-slate-500">{profileData.title}</p> */}
         </div>
       </div>
@@ -199,7 +196,7 @@ export const ProfileCard = ({ userId }) => {
 export const SectionCard = ({ title, icon: Icon, children, tab = [], className = "", overflow }) => {
   const [activeTab, setActiveTab] = useState(tab[0]?.key)
   return (
-    <div className={`flex flex-col bg-white rounded-3xl p-8 shadow-sm space-y-4 ${className}`}>
+    <div className={`flex flex-col bg-white rounded-3xl p-6 md:p-8 shadow-sm space-y-4 ${className}`}>
       <h3 className={`text-lg font-bold mb-6 flex items-center gap-2 ${title ? "" : "hidden"}`}>
         {Icon && <Icon size={18} />} {title}
       </h3>
@@ -223,15 +220,27 @@ export const SectionCard = ({ title, icon: Icon, children, tab = [], className =
   )
 }
 
-
 export const ApplicantCard = ({ applicant, canAccept, jobId, onAccept }) => {
+  // const accept = async () => {
+  //   await api.post(`/jobs/${jobId}/accept/${applicant.user}`)
+  //   onAccept()
+  // }
   const accept = async () => {
-    await api.post(`/jobs/${jobId}/accept/${applicant.user}`)
-    onAccept
+    const ok = confirm("ยืนยันจ้างงานฟรีแลนซ์คนนี้หรือไม่?\nหลังจากยืนยันแล้วจะไม่สามารถเปลี่ยนได้")
+
+    if (!ok) return
+
+    try {
+      await api.post(`/jobs/${jobId}/accept/${applicant.user}`)
+      if (onAccept) onAccept()
+    } catch (err) {
+      alert("เกิดข้อผิดพลาดในการจ้างงาน")
+      console.error(err)
+    }
   }
 
   return (
-   <div className="group bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all  p-5 mt-3">
+    <div className="group bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all  p-5 mt-3">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
         <div className="w-full sm:flex-1">
           <ProfileCard userId={applicant.user} />
@@ -258,27 +267,20 @@ export const ApplicantCard = ({ applicant, canAccept, jobId, onAccept }) => {
             )
           )} */}
           {canAccept ? (
-            <button
-              onClick={accept}
-              className="w-full sm:w-auto bg-green-600 hover:bg-green-700 active:scale-95 text-white px-5 py-2 rounded-lg text-sm font-medium transition-transform shadow-sm"
-            >
+            <button onClick={accept} className="w-full sm:w-auto bg-green-600 hover:bg-green-700 active:scale-95 text-white px-5 py-2 rounded-lg text-sm font-medium transition-transform shadow-sm">
               จ้างงาน
-              </button>
+            </button>
           ) : (
-              <></>
-          )
-          }
+            <></>
+          )}
         </div>
       </div>
 
       {applicant.message && (
         <div className="mt-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
-          <p className="text-sm text-gray-600 leading-relaxed">
-            {applicant.message}
-          </p>
+          <p className="text-sm text-gray-600 leading-relaxed">{applicant.message}</p>
         </div>
       )}
-
     </div>
   )
 }

@@ -38,13 +38,18 @@ const LoginPage = () => {
 
     try {
       setLoading(true)
-
       const res = await api.post("/auth/login", formData)
 
       localStorage.setItem("token", res.data.token)
       localStorage.setItem("user", JSON.stringify(res.data.user))
       localStorage.setItem("profilePic", JSON.stringify(res.data.profilePic))
-      navigate("/")
+      const userRole = res.data.user.role; 
+
+      if (userRole === "admin") {
+         navigate("/admin/users");
+      } else {
+         navigate("/"); 
+      }
     } catch (err) {
       const data = err.response?.data
 

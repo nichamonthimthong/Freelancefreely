@@ -1,8 +1,8 @@
 import { Link, useNavigate } from "react-router-dom"
 import { Briefcase, User, LogOut, Settings, MessageCircleMore, Bell, Shield } from "lucide-react"
 import { useState, useRef, useEffect } from "react"
-import NotificationModal from "../Components/NotificationModal"
-import { useNotifications } from "../context/NotificationContext"
+// import NotificationModal from "../Components/NotificationModal"
+// import { useNotifications } from "../context/NotificationContext"
 
 
 const Navbar = () => {
@@ -10,8 +10,8 @@ const Navbar = () => {
   const [openProfile, setOpenProfile] = useState(false)
   const dropdownRef = useRef(null)
    const [openNoti, setOpenNoti] = useState(false)
-   const { notifications } = useNotifications()
-   const unreadCount = notifications.filter(n => !n.isRead).length
+  //  const { notifications } = useNotifications()
+  //  const unreadCount = notifications.filter(n => !n.isRead).length
 
   const user = JSON.parse(localStorage.getItem("user"))
   // const profilePic = JSON.parse(localStorage.getItem("profilePic")) || ''
@@ -75,8 +75,8 @@ const Navbar = () => {
                 <span className="h-6 border-1 border-gray-700" />
                 {/*notification */}
                <button onClick={() => setOpenNoti(true)}className="relative">
-                <Bell className="w-6 h-6 text-white" />{unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" />)}
+                {/* <Bell className="w-6 h-6 text-white" />{unreadCount > 0 && ( */}
+                {/* <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" />)} */}
               </button>
               <NotificationModal isOpen={openNoti} onClose={() => setOpenNoti(false)}/>
 
@@ -86,7 +86,7 @@ const Navbar = () => {
                 </Link>
                 {/* Avatar */}
                 <button onClick={() => setOpenProfile(!openProfile)} className="w-9 h-9 rounded-full overflow-hidden bg-indigo-600 flex items-center justify-center hover:bg-indigo-500">
-                  {user?.profilePicture ? <img src={profilePic} alt="profile" className="w-full h-full object-cover" /> : <User size={18} className="text-white" />}
+                  {/* {user?.profilePicture ? <img src={profilePic} alt="profile" className="w-full h-full object-cover" /> : <User size={18} className="text-white" />} */}
                 </button>
 
                 {/* Dropdown */}

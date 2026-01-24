@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { Star, DollarSign, Clock, User, Calendar, Briefcase } from "lucide-react"
 import api from "../api/axios"
-import { FormatDate } from "../utils/Format"
+import { FormatDate, formatPrice } from "../utils/Format"
 
 export const JobCard = ({ job }) => {
   const formatMoney = (amount) => Number(amount).toLocaleString("th-TH")
@@ -21,11 +21,15 @@ export const JobCard = ({ job }) => {
       in_progress: "bg-amber-100 text-amber-700 border-amber-200",
       completed: "bg-emerald-100 text-emerald-700 border-emerald-200",
       open: "bg-blue-50 text-blue-600 border-blue-100",
+      offer: "bg-purple-50 text-purple-600 border-purple-100",
+      rejected: "bg-red-50 text-red-600 border-red-100",
     }
     const labels = {
       in_progress: "กำลังทำ",
       completed: "เสร็จสิ้น",
       open: "รับสมัคร",
+      offer: "เสนอ",
+      rejected: "ปฏิเสธ",
     }
     const currentStatus = status || "open"
 
@@ -70,11 +74,11 @@ export const JobCard = ({ job }) => {
           {/* Left: Deadline */}
           <div className="flex flex-col">
             <span className="text-[10px] uppercase text-slate-400 font-bold tracking-wider">ปิดรับ</span>
-            <span className="text-xs sm:text-sm font-medium text-slate-600">{formatDate(job.endAt)}</span>
+            <span className="text-xs sm:text-sm font-medium text-slate-600">{formatDate(job.endPost)}</span>
           </div>
 
           {/* Right: Price */}
-          <div className="text-right flex-shrink-0">
+          <div className="text-right shrink-0">
             <div className="flex items-center justify-end gap-0.5 text-emerald-600 font-bold text-base sm:text-lg">
               <DollarSign size={16} strokeWidth={2.5} className="sm:w-[18px] sm:h-[18px]" />
               {formatMoney(job.rate)}
@@ -89,50 +93,69 @@ export const JobCard = ({ job }) => {
 
 export const FreelancerCard = ({ freelancer }) => {
   const navigate = useNavigate()
+  const [rating, setRating] = useState(freelancer.rating || 0)
+  useEffect(() => {
+    const fetchstat = async () => {
+      try {
+        const res = await api.get(`/reviews/${freelancer.user}/rating`)
+        setRating(res.data.avgRating || null)
+      } catch (err) {
+        console.error("Failed to fetch jobs", err)
+      }
+  } 
+    fetchstat()
+  }, [freelancer.user])
+  
+
   return (
     <div
       onClick={() => navigate(`/detailfreelancer/${freelancer._id}`)}
-      className="bg-white rounded-xl overflow-hidden border border-gray-100
-                    hover:shadow-2xl hover:shadow-indigo-100/60
-                    transition-all cursor-pointer group"
+      className="
+        group relative flex flex-col h-full
+        bg-white rounded-2xl overflow-hidden
+        border border-slate-100
+        transition-all duration-300 ease-in-out
+        hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-100/50
+        cursor-pointer
+      "
     >
-      {/* Banner */}
-      <div className="relative h-44 overflow-hidden rounded-xl">
-        <img src={freelancer?.banners?.[0]?.url || "/src/assets/image/default-banner.png"} alt={freelancer.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+      <div className="relative h-48 overflow-hidden bg-gray-100">
+        <img src={freelancer?.banners?.[0]?.url || "/src/assets/image/default-banner.png"} alt={freelancer.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        <div className="absolute inset-0 bg-linear-to-t from-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       </div>
-
-      {/* Content */}
-      <div className="-mt-7 relative z-10">
-        <div
-          className="
-          bg-slate-50
-          rounded-xl
-          px-5 pt-4 pb-2
-          border-t border-gray-100
-          shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.15)]
-        "
-        >
-          {/* Header */}
-          <div className="flex items-center gap-4 mb-1.5">
-            <span>{freelancer.title || "title"}</span>
-          </div>
-
-          {/* Stats */}
-          <div className="flex items-center gap-4 text-sm text-slate-600">
-            <div className="flex items-center gap-1">
-              <Star size={14} className="text-yellow-400 fill-yellow-400" />
-              <span>{freelancer.rating || "0.0"}</span>
+      <div className="flex flex-col flex-1 p-5">
+        <div className="mb-4">
+          <div className="flex justify-between items-start gap-2 mb-2">
+            <div className="flex items-center gap-1 bg-yellow-50 px-2 py-1 rounded-lg border border-yellow-100">
+              <Star size={12} className="text-yellow-500 fill-yellow-500" />
+              <span className="text-xs font-bold text-slate-700">{rating || "0.0"}</span>
             </div>
           </div>
 
-          {/* Rate */}
-          <div className="flex justify-between mt-8">
-            <div className="flex-1">
-              <ProfileCard userId={freelancer.user} />
+          <h3
+            className="
+                    text-sm font-semibold text-slate-800 leading-snug
+                    line-clamp-2         /* ตัดคำเมื่อเกิน 2 บรรทัด */
+                    min-h-11  
+                    group-hover:text-indigo-600 transition-colors
+                "
+            title={freelancer.title} 
+          >
+            {freelancer.title || "บริการที่คุณอาจสนใจ"}
+          </h3>
+        </div>
+
+        <div className="mt-auto pt-4 border-t border-slate-100">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex-1 min-w-0">
+              {" "}
+              <div className="truncate">
+                <ProfileCard userId={freelancer.user} />
+              </div>
             </div>
-            <div className="flex items-center gap-2 text-indigo-600 text-[13px] font-medium">
-              <span className=" text-slate-500 ">เริ่มต้น:</span>
-              <span>{freelancer.rate}</span>
+            <div className="text-right shrink-0">
+              <p className="text-[8px] text-slate-400 font-medium">เริ่มต้น</p>
+              <p className="text-indigo-600 font-medium text-sm leading-none">{freelancer.rate ? `฿${formatPrice(freelancer.rate)}` : "-"}</p>
             </div>
           </div>
         </div>
@@ -157,7 +180,7 @@ export const ReviewCard = ({ review }) => {
         </div>
       </div>
 
-      <div className="pl-0 sm:pl-[3.25rem]">
+      <div className="pl-0 sm:pl-13">
         {" "}
         <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line">{review.comment || "ไม่มีความคิดเห็นเพิ่มเติม"}</p>
       </div>
@@ -186,7 +209,6 @@ export const ProfileCard = ({ userId }) => {
         {profileData.profilePicture ? <img src={profileData.profilePicture} alt="profile" className="w-8 h-8 rounded-full bg-indigo-500 from-indigo-500 to-cyan-500 text-white flex items-center justify-center text-lg font-bold" /> : <User size={18} className="text-white" />}
         <div>
           <h4 className="text-slate-700">{profileData.name || "undefind"}</h4>
-          {/* <p className="text-sm text-slate-500">{profileData.title}</p> */}
         </div>
       </div>
     </Link>

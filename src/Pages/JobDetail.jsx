@@ -9,7 +9,7 @@ import ReviewModal from "../Components/ReviewModal"
 import Input from "../Components/Input"
 
 const ApplyModal = ({ jobId, onClose, onSuccess }) => {
-  const [form, setForm] = useState({ message: "", })
+  const [form, setForm] = useState({ message: "" })
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
 
@@ -23,7 +23,7 @@ const ApplyModal = ({ jobId, onClose, onSuccess }) => {
     const newErrors = {}
     if (!form.message.trim()) {
       newErrors.message = "กรุณาแนะนำตัวหรือแนวทางการทำงาน"
-    } 
+    }
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
@@ -65,18 +65,18 @@ const ApplyModal = ({ jobId, onClose, onSuccess }) => {
 
 const JobDetail = () => {
   const { id } = useParams()
-  // const [isFavorite, setIsFavorite] = useState(false)
   const [job, setJob] = useState(null)
+  const navigate = useNavigate()
+
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const navigate = useNavigate()
 
   const [openApplyModal, setOpenApplyModal] = useState(false)
   const [openReviewModal, setOpenReviewModal] = useState(false)
 
   const fetchJob = async () => {
     try {
-      const res = await api.get(`/jobs/${id}`)
+      const res = await api.get(`/jobs/detail/${id}`)
       setJob(res.data)
     } catch (err) {
       setError(err.message)
@@ -88,29 +88,23 @@ const JobDetail = () => {
     fetchJob()
   }, [id])
 
-  // useEffect(() => {
-  //   const savedFavorites = localStorage.getItem("favoriteJobs")
-  //   if (savedFavorites) {
-  //     const parsed = JSON.parse(savedFavorites)
-  //     setIsFavorite(parsed.some((job) => job.id === id))
-  //   }
-  // }, [id])
+  const respondOffer = async (action) => {
+    const message =
+    action === "accept"
+      ? "คุณต้องการรับงานนี้ใช่หรือไม่?"
+      : "คุณต้องการปฏิเสธข้อเสนอนี้ใช่หรือไม่?"
 
-  // const toggleFavorite = () => {
-  //   const savedFavorites = localStorage.getItem("favoriteJobs")
-  //   let favorites = savedFavorites ? JSON.parse(savedFavorites) : []
-  //   if (isFavorite) {
-  //     favorites = favorites.filter((job) => job.id !== id)
-  //   } else {
-  //     favorites.push({ id: job.id, title: job.title, company: job.company })
-  //   }
-  //   localStorage.setItem("favoriteJobs", JSON.stringify(favorites))
-  //   setIsFavorite(!isFavorite)
-  // }
+  if (!window.confirm(message)) return
 
-  if (loading) return <div className="text-center py-24 text-slate-500">กำลังโหลดข้อมูล...</div>
-  if (error) return <div className="text-center py-24 text-red-600 font-semibold">{error}</div>
-  if (!job) return null
+    try {
+      await api.patch(`/jobs/offer/${id}/respond`, { action })
+      alert(action === "accept" ? "รับงานเรียบร้อย 🎉" : "ปฏิเสธข้อเสนอแล้ว")
+      fetchJob()
+    } catch (err) {
+      console.error(err)
+      alert("ไม่สามารถตอบข้อเสนอได้")
+    }
+  }
 
   const fetchApplicants = () => {
     fetchJob()
@@ -123,9 +117,13 @@ const JobDetail = () => {
     navigate("/jobboard")
   }
 
+  if (loading) return <div className="text-center py-24 text-slate-500">กำลังโหลดข้อมูล...</div>
+  if (error) return <div className="text-center py-24 text-red-600 font-semibold">{error}</div>
+  if (!job) return null
+
   return (
     <div className="flex flex-col flex-1 min-h-screen bg-slate-50">
-      <main className="px-4 sm:px-6 lg:px-8 py-12 mx-4 md:mx-25">
+      <main className="px-4 sm:px-6 lg:px-8 py-12 mx-4 md:mx-20">
         <BackButton />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -134,17 +132,17 @@ const JobDetail = () => {
             <div className="bg-white rounded-3xl border border-gray-100 p-8 min-h-[500px] text-lg">
               <div className="flex items-start justify-between gap-6">
                 <div className="flex-1">
-                  <h1 className="text-2xl font-extrabold text-indigo-600 mb-3">{job.title}</h1>
+                  <h1 className="text-2xl font-extrabold text-indigo-600 mb-3">{job?.title}</h1>
                   <div className="flex items-center gap-3 text-slate-500 text-sm justify-between">
-                    <ProfileCard userId={job.createdBy} />
+                    {job?.createdBy && <ProfileCard userId={job.createdBy} />}
                     <div className="flex gap-4">
                       <div className="flex flex-row gap-2">
                         <p className="text-black">หมวดหมู่งาน: </p>
-                        <p>{job.category}</p>
+                        <p>{job?.category}</p>
                       </div>
                       <div className="flex flex-row gap-2">
                         <p className="text-black">ลักษณะการจ้าง: </p>
-                        <p>{job.type}</p>
+                        <p>{job?.type}</p>
                       </div>
                     </div>
                   </div>
@@ -157,33 +155,52 @@ const JobDetail = () => {
               </div>
               <hr className="border-gray-200 mt-4 mb-6" />
               <h2 className="font-bold text-slate-800 mb-4">รายละเอียดงาน</h2>
-              <p className="text-slate-600 leading-relaxed text-sm whitespace-pre-line">{job.description}</p>
+              <p className="text-slate-600 leading-relaxed text-sm whitespace-pre-line">{job?.description}</p>
             </div>
+
+            <section className="space-y-8 hidden lg:block">
+              <div className="bg-white rounded-3xl border border-gray-100 p-8 min-h-[300px] text-lg">
+                <h2 className="font-bold text-indigo-600 mb-4 ">ฟรีแลนซ์ที่สนใจ ทั้งหมด {job?.applicants?.length || 0} คน</h2>
+                <div className="border border-gray-100 my-3">
+                  {job?.applicants?.map((a) => (
+                    <ApplicantCard
+                      key={a._id}
+                      applicant={a}
+                      canAccept={job?.canAccept}
+                      onAccept={() => {
+                        ;(fetchApplicants(), fetchJob())
+                      }}
+                      jobId={id}
+                    />
+                  ))}
+                </div>
+              </div>
+            </section>
           </section>
 
           {/* Right: Sidebar */}
-          <aside className="space-y-6">
+          <aside className="space-y-6 lg:sticky lg:top-24 self-start">
             <SectionCard>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-600">
                 <div className="flex flex-col">
                   <p className="p-1 text-black">กำหนดส่งงาน</p>
-                  <p className="px-1 ">{FormatDate(job.endJobDate)}</p>
-                  <p className="px-1 text-sm">{formatRelativeTime(job.endJobDate)}</p>
+                  <p className="px-1 ">{FormatDate(job?.deadline)}</p>
+                  <p className="px-1 text-sm">{formatRelativeTime(job?.deadline)}</p>
                 </div>
                 <div className="flex flex-col ">
                   <p className="p-1 text-black">สิ้นสุดประกาศ</p>
-                  <p className="px-1">{FormatDate(job.endAt)}</p>
-                  <p className="px-1 text-sm">{formatRelativeTime(job.endAt)}</p>
+                  <p className="px-1">{FormatDate(job?.endPost)}</p>
+                  <p className="px-1 text-sm">{formatRelativeTime(job?.endPost)}</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-600">
                 <div className="flex flex-col">
                   <p className="p-1 text-black">หมวดหมู่งาน: </p>
-                  <p className="px-1">{job.category}</p>
+                  <p className="px-1">{job?.category}</p>
                 </div>
                 <div className="flex flex-col ">
                   <p className="p-1 text-black">ลักษณะการจ้าง: </p>
-                  <p className="px-1">{job.type}</p>
+                  <p className="px-1">{job?.type}</p>
                 </div>
               </div>
             </SectionCard>
@@ -191,7 +208,7 @@ const JobDetail = () => {
             <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
               <div className="flex justify-between p-2 mb-4 ">
                 <p className="text-slate-800 text-xl font-semibold">งบประมาณ</p>
-                <span className="text-2xl font-extrabold text-indigo-600">฿{job.rate}</span>
+                <span className="text-2xl font-extrabold text-indigo-600">฿{job?.rate}</span>
               </div>
               {job.isOwner && (
                 <div className="grid grid-cols-2 gap-3">
@@ -200,11 +217,13 @@ const JobDetail = () => {
                       ลบประกาศ
                     </button>
                   )}
-                  {!job.canApply && !job.completed && (
+                  {job.status === "in_progress" && !job?.completed && (
                     <button onClick={() => setOpenReviewModal(true)} className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-bold">
                       จบงาน
                     </button>
                   )}
+                  {job.status === "offer" && <div className="text-sm text-gray-500 text-center mt-4">รอการตอบรับจากฟรีแลนซ์</div>}
+                  {job.status === "rejected" && <div className="text-sm text-red-600 text-center mt-4">งานถูกปฏิเสธ</div>}
                   <Link to="/chat" className="bg-slate-100 text-slate-700 py-3 rounded-xl font-bold hover:bg-slate-200 transition-colors flex items-center justify-center gap-2">
                     <MessageCircle size={18} />
                     แชท
@@ -212,19 +231,20 @@ const JobDetail = () => {
                   {openReviewModal && (
                     <ReviewModal
                       jobId={id}
-                      freelancerId={job.acceptedFreelancer}
+                      freelancerId={job?.freelancer}
                       onClose={() => {
                         setOpenReviewModal(false)
                       }}
                       onSuccess={fetchJob}
                     />
                   )}
+                  
                 </div>
               )}
 
-              {!job.isOwner && (
+              {!job?.isOwner && (
                 <div className="grid grid-cols-2 gap-3">
-                  {job.canApply && !job.isOwner && !job.hasApplied && (
+                  {job.canApply && !job?.isOwner && !job?.hasApplied && (
                     <>
                       <button onClick={() => setOpenApplyModal(true)} className="bg-indigo-600 text-white py-3 rounded-xl font-bold">
                         สนใจงานนี้
@@ -253,37 +273,41 @@ const JobDetail = () => {
                   </Link>
                 </div>
               )}
-              {job.completed && <div className="text-sm text-gray-500 text-center mt-4">completed</div>}
+              {job.completed && <div className="text-sm text-gray-500 text-center mt-4">completed</div>}  
+              {job.isFreelancer && job.status === "in_progress" && <div className="text-sm text-green-600 text-center mt-4">คุณรับงานนี้แล้ว</div>}  
+              {job.isFreelancer && job.status === "rejected" && <div className="text-sm text-red-600 text-center mt-4">คุณปฏิเสธงานนี้แล้ว</div>}  
             </div>
-
-            {job.acceptedFreelancer && (
-              <SectionCard title={"ฟรีแลนซ์"}>
-                <ProfileCard userId={job.acceptedFreelancer} />
+            {job.status === "offer" && !job.isOwner && (
+              <SectionCard>
+                <h3 className="font-semibold text-lg mb-2">ตอบรับข้อเสนอหรือไม่</h3>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <button onClick={() => respondOffer("accept")} className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-bold">
+                    รับทำงาน
+                  </button>
+                  <button onClick={() => respondOffer("reject")} className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold">
+                    ปฏิเสธ
+                  </button>
+                </div>
               </SectionCard>
             )}
-
-            {/* Company Info
-            <div className="bg-white rounded-3xl border border-gray-100 p-6">
-              <h3 className="font-bold text-slate-800 mb-4">ข้อมูลบริษัท</h3>
-              <div className="flex items-center gap-3 mb-2">
-                <Briefcase size={18} className="text-indigo-600" />
-                <span className="font-semibold">{job.company}</span>
-              </div>
-              <p className="text-slate-600 text-sm">{job.companyInfo}</p>
-            </div> */}
+            {job?.freelancer && (
+              <SectionCard title={"ฟรีแลนซ์"}>
+                <ProfileCard userId={job.freelancer} />
+              </SectionCard>
+            )}
           </aside>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-10">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-10 lg:hidden">
           <section className="lg:col-span-2 space-y-8">
             <div className="bg-white rounded-3xl border border-gray-100 p-8 min-h-[300px] text-lg">
-              <h2 className="font-bold text-indigo-600 mb-4 ">ฟรีแลนซ์ที่สนใจ ทั้งหมด {job.applicants?.length || 0} คน</h2>
-              <div className="border-1 border-gray-100 my-3">
-                {job.applicants.map((a) => (
+              <h2 className="font-bold text-indigo-600 mb-4 ">ฟรีแลนซ์ที่สนใจ ทั้งหมด {job?.applicants?.length || 0} คน</h2>
+              <div className="border border-gray-100 my-3">
+                {job?.applicants?.map((a) => (
                   <ApplicantCard
                     key={a._id}
                     applicant={a}
-                    canAccept={job.canAccept}
+                    canAccept={job?.canAccept}
                     onAccept={() => {
                       ;(fetchApplicants(), fetchJob())
                     }}

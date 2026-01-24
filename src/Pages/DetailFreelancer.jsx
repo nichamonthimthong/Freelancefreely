@@ -4,8 +4,82 @@ import { Link, useParams } from "react-router-dom"
 import BackButton from "../Components/BackButton"
 import api from "../api/axios"
 import { ReviewCard } from "../Components/Card"
+import Input  from "../Components/Input"
 
-// Helper Component: สำหรับแสดงบาร์คะแนนย่อย
+const CreateOfferModal = ({ freelancerId, onClose }) => {
+  const [errors, setErrors] = useState({})
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    rate: "",
+    deadline: "",
+  })
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
+
+  const validateForm = () => {
+    const newErrors = {}
+    if (!form.title.trim()) newErrors.title = "กรุณากรอกชื่องาน"
+    if (!form.description.trim()) newErrors.description = "กรุณากรอกรายละเอียดงาน"
+    if (!form.rate) {
+      newErrors.rate = "กรุณากรอกราคา"
+    } else if (Number(form.rate) <= 0) {
+      newErrors.rate = "ราคาต้องมากกว่า 0"
+    }
+    if (!form.deadline) newErrors.deadline = "กรุณาเลือกวันส่งงาน"
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+  const handleSubmit = async () => {
+    if (!freelancerId) {
+      alert("ไม่พบข้อมูลฟรีแลนซ์")
+      return
+    }
+    if (!validateForm()) return
+    try {
+      await api.post("/jobs/offer", {
+        freelancerId,
+        title: form.title,
+        description: form.description,
+        rate: form.rate,
+        deadline: form.deadline,
+      })
+      alert("ส่งข้อเสนอเรียบร้อย 🎉")
+      onClose()
+    } catch (err) {
+      console.error(err)
+      alert("ส่งข้อเสนอไม่สำเร็จ")
+    }
+  }
+
+  const today = new Date().toISOString().split("T")[0]
+
+  return (
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center">
+      <div className="bg-white flex flex-col text-sm rounded-3xl w-full max-w-xl m-4 p-6 sm:p-8 shadow-2xl max-h-[80vh]">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-2xl font-bold text-slate-800">จ้างงานฟรีแลนซ์</h2>
+          <button onClick={onClose} className="text-slate-500 hover:text-red-500 text-xl">
+            ✕
+          </button>
+        </div>
+        <div className="space-y-4 flex-1 overflow-y-auto">
+          <Input label="หัวข้องาน" name="title" value={form.title} onChange={handleChange} placeholder="เช่น ออกแบบเว็บไซต์บริษัท" error={errors.title} />
+          <Input as="textarea" label="รายละเอียดงาน" name="description" value={form.description} onChange={handleChange} rows={4} placeholder="อธิบายขอบเขตงานที่ต้องการ" error={errors.description} />
+          <Input type="number" label="งบประมาณ (บาท)" name="rate" value={form.rate} onChange={handleChange} placeholder="เช่น 30000" error={errors.rate} />
+          <Input type="date" label="ส่งมอบงานภายใน" name="deadline" value={form.deadline} onChange={handleChange} min={today} error={errors.deadline} />
+          <button onClick={handleSubmit} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-bold shadow-lg transition">
+            ส่งข้อเสนอจ้างงาน
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
 const RatingBar = ({ label, score }) => (
   <div className="flex items-center gap-3 text-sm">
     <span className="w-28 text-slate-600 font-medium">{label}</span>
@@ -18,6 +92,7 @@ const RatingBar = ({ label, score }) => (
 
 const DetailFreelancer = () => {
   const { id } = useParams()
+  const [currentUser, setCurrentUser] = useState(null)
   const [freelancers, setFreelancers] = useState(null)
   const [reviews, setReviews] = useState([])
   const [stats, setStats] = useState({
@@ -29,19 +104,19 @@ const DetailFreelancer = () => {
     avgValue: 0,
   })
 
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [openPreview, setOpenPreview] = useState(false)
+  const [openOfferModal, setOpenOfferModal] = useState(false)
+
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // ดึงข้อมูล Freelancer
+        setCurrentUser(JSON.parse(localStorage.getItem("user")))
+
         const freelancerRes = await api.get(`/freelancers/detail/${id}`)
         setFreelancers(freelancerRes.data)
+        const [statsRes, reviewsRes] = await Promise.all([api.get(`/reviews/${freelancerRes.data.user}/rating`), api.get(`/reviews/${freelancerRes.data.user}`)])
 
-        // ดึงข้อมูล Stats และ Reviews พร้อมกัน
-        const [statsRes, reviewsRes] = await Promise.all([
-          api.get(`/reviews/${freelancerRes.data.user}/rating`),
-          api.get(`/reviews/${freelancerRes.data.user}`),
-        ])
-        // เช็คว่า statsRes มีข้อมูลไหม ถ้าไม่มีให้ใช้ค่า default
         setStats(statsRes.data || { avgRating: 0, totalReviews: 0 })
         setReviews(reviewsRes.data || [])
       } catch (err) {
@@ -52,12 +127,11 @@ const DetailFreelancer = () => {
     fetchData()
   }, [id])
 
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [openPreview, setOpenPreview] = useState(false)
+  const isOwner = currentUser && freelancers && (freelancers.user?._id === currentUser.id || freelancers.user === currentUser.id)
 
   return (
     <div className="min-h-screen flex flex-1 bg-slate-50">
-      <main className="px-4 sm:px-6 lg:px-8 pt-5 pb-12 mx-4 md:mx-25 w-full max-w-7xl mx-auto">
+      <main className="px-4 sm:px-6 lg:px-8 pt-5 pb-12 mx-4 md:mx-25 w-full max-w-7xl">
         <BackButton />
 
         {/* Image Banner */}
@@ -82,7 +156,7 @@ const DetailFreelancer = () => {
           {freelancers?.banners?.length > 1 && (
             <div className="flex gap-3 mt-4 justify-center overflow-x-auto py-2">
               {freelancers?.banners.map((img, index) => (
-                <button key={index} onClick={() => setCurrentIndex(index)} className={`w-20 h-12 flex-shrink-0 rounded-lg overflow-hidden border-2 transition ${currentIndex === index ? "border-indigo-600" : "border-transparent opacity-60 hover:opacity-100"}`}>
+                <button key={index} onClick={() => setCurrentIndex(index)} className={`w-20 h-12 shrink-0 rounded-lg overflow-hidden border-2 transition ${currentIndex === index ? "border-indigo-600" : "border-transparent opacity-60 hover:opacity-100"}`}>
                   <img src={img?.url} className="w-full h-full object-cover" />
                 </button>
               ))}
@@ -172,13 +246,24 @@ const DetailFreelancer = () => {
               </div>
 
               <div className="grid gap-3">
-                <Link to={`/job/${id}/apply`} className="bg-indigo-600 text-white py-3.5 rounded-xl font-bold hover:bg-indigo-700 transition-shadow shadow-lg shadow-indigo-200 flex items-center justify-center gap-2">
-                  สมัครงานนี้ (จ้าง)
-                </Link>
-                <Link to="/chat" className="bg-white border border-gray-200 text-slate-700 py-3.5 rounded-xl font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
-                  <MessageCircle size={18} />
-                  ทักแชทสอบถาม
-                </Link>
+                {isOwner ? (
+                  <div className="bg-indigo-50 border border-indigo-100 text-indigo-700 py-4 rounded-xl font-bold text-center flex flex-col items-center justify-center gap-2">
+                    <User size={24} />
+                    <span>นี่คือประกาศงานของคุณ</span>
+                    {/* อาจจะใส่ Link ไปหน้า Edit ตรงนี้ได้ */}
+                    {/* <Link to={`/manage/job/${id}`} className="text-sm underline">แก้ไขประกาศ</Link> */}
+                  </div>
+                ) : (
+                  <>
+                    <button onClick={() => setOpenOfferModal(true)} className="bg-indigo-600 text-white py-3.5 rounded-xl font-bold hover:bg-indigo-700 transition-shadow shadow-lg shadow-indigo-200 flex items-center justify-center gap-2">
+                      จ้างงานนี้
+                    </button>
+                    <Link to="/chat" className="bg-white border border-gray-200 text-slate-700 py-3.5 rounded-xl font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
+                      <MessageCircle size={18} />
+                      ทักแชทสอบถาม
+                    </Link>
+                  </>
+                )}
               </div>
 
               {/* Security Badge */}
@@ -192,6 +277,7 @@ const DetailFreelancer = () => {
             </div>
           </aside>
         </div>
+        {openOfferModal && <CreateOfferModal freelancerId={freelancers?.user?._id || freelancers?.user} onClose={() => setOpenOfferModal(false)} />}
       </main>
     </div>
   )

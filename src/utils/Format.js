@@ -51,3 +51,6 @@ export function formatRelativeTime(dateString) {
   return format(years, "ปี")
 }
 
+export function formatPrice(price) {
+    return new Intl.NumberFormat("th-TH").format(price)
+  }

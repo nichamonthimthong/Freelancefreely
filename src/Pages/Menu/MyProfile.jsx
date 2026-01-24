@@ -186,7 +186,7 @@ const fetchJobs = async () => {
                   </label>
                 )}
               </div>
-              <div className="min-h-[32px]">{isEditing ? <input className={inputBase + " text-xl font-bold text-center"} value={profileData.name} onChange={(e) => setProfileData({ ...profileData, name: e.target.value })} /> : <h1 className="text-xl font-bold">{profileData.name}</h1>}</div>
+              <div className="min-h-8">{isEditing ? <input className={inputBase + " text-xl font-bold text-center"} value={profileData.name} onChange={(e) => setProfileData({ ...profileData, name: e.target.value })} /> : <h1 className="text-xl font-bold">{profileData.name}</h1>}</div>
 
               {isEditing ? (
                 <textarea rows={4} className={inputBase + " bg-gray-200 mt-2"} value={profileData.bio || ""} onChange={(e) => setProfileData({ ...profileData, bio: e.target.value })} />
@@ -389,7 +389,7 @@ const fetchJobs = async () => {
                             <p className="text-indigo-600">{freelanceprofile.length}</p>
                             <p>โปรไฟล์ </p>
                           </div>
-                          <button onClick={() => setIsPostModalOpen(true)} onSuccess={() => {fetchJobs()}} className="w-32 sm:w-32 md:w-36 justify-center flex items-center bg-indigo-600 text-white hover:bg-indigo-800 px-4 py-2.5 rounded-xl font-medium transition-colors shadow-sm">
+                          <button onClick={() => setIsPostModalOpen(true)} className="w-32 sm:w-32 md:w-36 justify-center flex items-center bg-indigo-600 text-white hover:bg-indigo-800 px-4 py-2.5 rounded-xl font-medium transition-colors shadow-sm">
                             เพิ่มโปรไฟล์
                           </button>
                         </div>
@@ -405,7 +405,7 @@ const fetchJobs = async () => {
                             <p className="text-indigo-600">{freelanceprofile.length}</p>
                             <p>โปรไฟล์ </p>
                           </div>
-                          <button onClick={() => setIsPostModalOpen(true)} onSuccess={() => {fetchJobs()}} className="w-32 sm:w-32 md:w-36 justify-center flex items-center bg-indigo-600 text-white hover:bg-indigo-800 px-4 py-2.5 rounded-xl font-medium transition-colors shadow-sm">
+                          <button onClick={() => setIsPostModalOpen(true)} className="w-32 sm:w-32 md:w-36 justify-center flex items-center bg-indigo-600 text-white hover:bg-indigo-800 px-4 py-2.5 rounded-xl font-medium transition-colors shadow-sm">
                             เพิ่มโปรไฟล์
                           </button>
                         </div>

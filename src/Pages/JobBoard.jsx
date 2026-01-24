@@ -57,8 +57,8 @@ const PostJobModal = ({ onClose }) => {
     category: "",
     businessType: "",
     rate: "",
-    endJobDate: "",
-    endAt: "",
+    deadline: "",
+    endPost: "",
   })
 
   const handleChange = (e) => {
@@ -76,11 +76,11 @@ const PostJobModal = ({ onClose }) => {
     } else if (Number(form.rate) <= 0) {
       newErrors.rate = "งบประมาณต้องมากกว่า 0"
     }
-    // if (!form.endJobDate) newErrors.endJobDate = "กรุณาเลือกวันส่งมอบงาน"
-    if (!form.endAt) newErrors.endAt = "กรุณาเลือกวันสิ้นสุดประกาศ"
+    // if (!form.deadline) newErrors.deadline = "กรุณาเลือกวันส่งมอบงาน"
+    if (!form.endPost) newErrors.endPost = "กรุณาเลือกวันสิ้นสุดประกาศ"
 
-    if (form.endJobDate && form.endAt && form.endAt > form.endJobDate) {
-      newErrors.endAt = "วันสิ้นสุดประกาศต้องน้อยกว่าวันส่งมอบงาน"
+    if (form.deadline && form.endPost && form.endPost > form.deadline) {
+      newErrors.endPost = "วันสิ้นสุดประกาศต้องน้อยกว่าวันส่งมอบงาน"
     }
 
     setErrors(newErrors)
@@ -96,6 +96,7 @@ const PostJobModal = ({ onClose }) => {
       onClose()
     } catch (err) {
       alert("เกิดข้อผิดพลาด")
+      console.error(err)
     }
   }
   const today = new Date().toISOString().split("T")[0]
@@ -149,8 +150,8 @@ const PostJobModal = ({ onClose }) => {
             <Input type="number" label="เรท / งบประมาณ (บาท)" name="rate" value={form.rate} onChange={handleChange} placeholder="เช่น 30000" error={errors.rate} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input type="date" label="ส่งมอบงานภายใน" name="endJobDate" value={form.endJobDate} onChange={handleChange} min={today} error={errors.endJobDate} />
-            <Input type="date" label="สิ้นสุดประกาศ" name="endAt" value={form.endAt} onChange={handleChange} min={today} max={form.endJobDate} error={errors.endAt} />
+            <Input type="date" label="ส่งมอบงานภายใน" name="deadline" value={form.deadline} onChange={handleChange} min={today} error={errors.deadline} />
+            <Input type="date" label="สิ้นสุดประกาศ" name="endPost" value={form.endPost} onChange={handleChange} min={today} max={form.deadline} error={errors.endPost} />
           </div>
 
           <button onClick={handleSubmit} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-bold shadow-lg transition">

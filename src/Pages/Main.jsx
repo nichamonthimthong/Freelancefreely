@@ -52,12 +52,12 @@ const HeroSection = ({ searchTerm, onSearchChange, onSearch }) => (
   <div className="bg-slate-950 text-white relative overflow-hidden border-b border-indigo-900/50 min-h-[670px]">
     {/* Background Mesh/Gradient Effect */}
     <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(ellipse at center, #1E3A8A 0%, transparent 80%)" }}></div>
-    <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-indigo-900/60 to-transparent pointer-events-none"></div>
+    <div className="absolute top-0 right-0 w-1/2 h-full bg-linear-to-l from-indigo-900/60 to-transparent pointer-events-none"></div>
     <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
     <div className="max-w-7xl mx-auto px-6 py-20 md:py-24 relative z-10 text-center">
       <h1 className="text-4xl md:text-6xl font-extrabold mb-6 leading-tight tracking-tight">
-        หา <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">ฟรีแลนซ์</span>
+        หา <span className="text-transparent bg-clip-text bg-linear-to-r from-indigo-400 to-cyan-400">ฟรีแลนซ์</span>
         <br />
         ที่ใช่สำหรับโปรเจกต์ของคุณ
       </h1>
@@ -68,7 +68,7 @@ const HeroSection = ({ searchTerm, onSearchChange, onSearch }) => (
         <div className="pl-5 text-slate-400">
           <Search size={22} />
         </div>
-        <input type="text" value={searchTerm} onChange={(e) => onSearchChange(e.target.value)} placeholder="ค้นหาฟรีแลนซ์, ทักษะ..." className="flex-grow p-3 text-slate-800 focus:outline-none bg-transparent" />
+        <input type="text" value={searchTerm} onChange={(e) => onSearchChange(e.target.value)} placeholder="ค้นหาฟรีแลนซ์, ทักษะ..." className="grow p-3 text-slate-800 focus:outline-none bg-transparent" />
         <button onClick={onSearch} className="bg-indigo-600 text-white px-8 py-3 rounded-full">
           ค้นหา
         </button>{" "}
@@ -165,7 +165,7 @@ const Main = () => {
 
 
   return (
-    <div className="flex flex-1 flex-col min-h-screen bg-slate-50 font-['Prompt',_sans-serif]">
+    <div className="flex flex-1 flex-col min-h-screen bg-slate-50 font-['Prompt',sans-serif]">
       {/* Inject Font */}
       <style>
         {`
@@ -179,7 +179,7 @@ const Main = () => {
       <main className="max-w-7xl mx-2 sm:mx-20 md:32 lg:mx-32 px-4 sm:px-6 lg:px-4 py-14">
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Sidebar - Desktop */}
-          <aside className="lg:w-[300px] hidden lg:block flex-shrink-0 lg:pr-4">
+          <aside className="lg:w-[300px] hidden lg:block shrink-0 lg:pr-4">
             <FilterSection selectedCategories={selectedCategories} onCategoryChange={handleCategoryChange} onClearFilters={handleClearFilters} onApplyFilters={handleApplyFilters} />
           </aside>
 
@@ -199,7 +199,7 @@ const Main = () => {
           )}
 
           {/* Main Content */}
-          <section className="flex-grow min-h-[600px]">
+          <section className="grow min-h-[600px]">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
               <div>
                 <h2 className="text-3xl font-extrabold text-slate-800">พบงาน</h2>

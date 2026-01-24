@@ -11,16 +11,25 @@ const CreateFreelancerProfileModal = ({ onClose, onSuccess }) => {
   const [banners, setBanners] = useState([])
   const [bannerFiles, setBannerFiles] = useState([])
 
-  const handleBannerChange = (e) => {
+  const handleBannerChange = async (e) => {
     const files = Array.from(e.target.files)
+
     if (files.length + bannerFiles.length > 5) {
       alert("อัปโหลดได้สูงสุด 5 รูป")
       return
     }
+    for (let file of files) {
+      if (file.size > 3 * 1024 * 1024) {
+        alert(`ไฟล์ ${file.name} ขนาดเกิน 3MB`)
+        return
+      }
+    }
 
-    setBannerFiles((prev) => [...prev, ...files])
+    const resizedFiles = await Promise.all(files.map((file) => resizeImage(file)))
 
-    const previews = files.map((file) => URL.createObjectURL(file))
+    setBannerFiles((prev) => [...prev, ...resizedFiles])
+
+    const previews = resizedFiles.map((file) => URL.createObjectURL(file))
     setBanners((prev) => [...prev, ...previews])
   }
 
@@ -48,13 +57,51 @@ const CreateFreelancerProfileModal = ({ onClose, onSuccess }) => {
 
       await api.post("/freelancers/profile", formData, {
         headers: { "Content-Type": "multipart/form-data" },
-        timeout: 30000
+        timeout: 30000,
       })
       onSuccess?.()
       onClose()
     } catch (err) {
       alert(err.response?.data?.message || "สร้างโปรไฟล์ไม่สำเร็จ")
     }
+  }
+
+  const resizeImage = (file, maxWidth = 1280, maxHeight = 720, quality = 0.8) => {
+    return new Promise((resolve) => {
+      const img = new Image()
+      img.src = URL.createObjectURL(file)
+
+      img.onload = () => {
+        let { width, height } = img
+
+        // คุมอัตราส่วน
+        if (width > maxWidth || height > maxHeight) {
+          const ratio = Math.min(maxWidth / width, maxHeight / height)
+          width = width * ratio
+          height = height * ratio
+        }
+
+        const canvas = document.createElement("canvas")
+        canvas.width = width
+        canvas.height = height
+
+        const ctx = canvas.getContext("2d")
+        ctx.drawImage(img, 0, 0, width, height)
+
+        canvas.toBlob(
+          (blob) => {
+            resolve(
+              new File([blob], file.name, {
+                type: "image/jpeg",
+                lastModified: Date.now(),
+              }),
+            )
+          },
+          "image/jpeg",
+          quality,
+        )
+      }
+    })
   }
 
   return (

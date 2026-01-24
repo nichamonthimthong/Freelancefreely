@@ -3,7 +3,6 @@ import Main from "./Pages/Main"
 import RegisterPage from "./Pages/Login/RegisterPage"
 import Login from "./Pages/Login/Login"
 import JobDetail from "./Pages/JobDetail"
-import ApplyJob from "./Pages/ApplyJob"
 import Chat from "./Pages/Chat"
 import MyProfile from "./Pages/Menu/MyProfile"
 import Settings from "./Pages/Menu/Settings"
@@ -12,7 +11,6 @@ import ForgotPassword from "./Pages/Login/ForgotPassword"
 import JobBoard from "./Pages/JobBoard"
 import DetailFreelancer from "./Pages/DetailFreelancer"
 import { LoadingProvider } from "./context/LoadingContext"
-import JobSearchPage from "./Pages/JobSearchPage"
 import Profile from "./Pages/Profile"
 
 function App() {
@@ -30,7 +28,6 @@ function App() {
         <Route path="/detailfreelancer" element={<DetailFreelancer />} />
 
         <Route path="/job/:id" element={<JobDetail />} />
-        <Route path="/job/:id/apply" element={<ApplyJob />} />
 
         <Route path="/myprofile" element={<MyProfile />} />
         <Route path="/profile/:id" element={<Profile />} />
@@ -39,7 +36,6 @@ function App() {
   
         <Route path="/settings" element={<Settings />} />
         <Route path="/jobboard" element={<JobBoard />} />
-        <Route path="/job-search" element={<JobSearchPage />} />
         </Route>
       </Routes>
       </LoadingProvider>

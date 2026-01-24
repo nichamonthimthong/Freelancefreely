@@ -49,7 +49,7 @@ const FilterSection = ({ selectedCategories, onCategoryChange, onClearFilters, o
 }
 
 const HeroSection = ({ searchTerm, onSearchChange, onSearch }) => (
-  <div className="bg-slate-950 text-white relative overflow-hidden border-b border-indigo-900/50 min-h-[670px]">
+  <div className="bg-slate-950 text-white relative overflow-hidden border-b border-indigo-900/50 min-h-[670px] w-screen">
     {/* Background Mesh/Gradient Effect */}
     <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(ellipse at center, #1E3A8A 0%, transparent 80%)" }}></div>
     <div className="absolute top-0 right-0 w-1/2 h-full bg-linear-to-l from-indigo-900/60 to-transparent pointer-events-none"></div>

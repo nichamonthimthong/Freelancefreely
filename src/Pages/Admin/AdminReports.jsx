@@ -1,141 +1,254 @@
 import { useState, useEffect } from "react"
-import { AlertTriangle, Clock, CheckCircle2, XCircle, Eye, Loader2 } from "lucide-react"
+import { AlertTriangle, Clock, CheckCircle2, XCircle, Eye, Loader2, Image as ImageIcon, Search } from "lucide-react"
 import api from "../../api/axios"
 
-// Component กลางสำหรับแสดงตาราง
-const ReportTable = ({ isHistory = false }) => {
+// =======================
+// Modal สำหรับดูรายละเอียด (ใช้ร่วมกัน)
+// =======================
+const ReportDetailModal = ({ report, onClose }) => {
+  if (!report) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={onClose}>
+      <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl" onClick={e => e.stopPropagation()}>
+        <div className="p-5 border-b flex justify-between items-center bg-slate-50">
+           <h3 className="font-bold text-lg">รายละเอียดรายงาน</h3>
+           <button onClick={onClose} className="p-1 hover:bg-slate-200 rounded-full"><XCircle size={24} className="text-slate-500"/></button>
+        </div>
+        
+        <div className="p-6 overflow-y-auto">
+          <div className="grid grid-cols-2 gap-4 mb-6">
+             <div className="p-3 bg-slate-50 rounded-lg">
+                <p className="text-xs text-slate-500 mb-1">ผู้แจ้ง (Reporter)</p>
+                <p className="font-semibold text-indigo-700">{report.reporter?.name}</p>
+                <p className="text-xs text-slate-400">{report.reporter?.email}</p>
+             </div>
+             <div className="p-3 bg-red-50 rounded-lg">
+                <p className="text-xs text-slate-500 mb-1">ผู้ถูกรายงาน (Accused)</p>
+                <p className="font-semibold text-red-700">{report.targetUser?.name}</p>
+                <p className="text-xs text-slate-400">ผิดแล้ว: {report.targetUser?.violationCount || 0} ครั้ง</p>
+                {report.targetUser?.isBanned && <span className="text-[10px] bg-red-600 text-white px-2 py-0.5 rounded-full mt-1 inline-block">BANNED</span>}
+             </div>
+          </div>
+
+          <div className="mb-6">
+            <h4 className="font-semibold mb-2 flex items-center gap-2">
+               <AlertTriangle size={18} className="text-orange-500"/> หัวข้อ: {report.reason}
+            </h4>
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 text-sm leading-relaxed">
+               {report.description || "ไม่มีรายละเอียดเพิ่มเติม"}
+            </div>
+          </div>
+
+          {report.evidenceImages?.length > 0 && (
+            <div>
+               <h4 className="font-semibold mb-3 flex items-center gap-2"><ImageIcon size={18}/> หลักฐานรูปภาพ</h4>
+               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {report.evidenceImages.map((img, i) => (
+                    <a key={i} href={img} target="_blank" rel="noreferrer" className="block aspect-square rounded-lg overflow-hidden border hover:opacity-90">
+                       <img src={img} alt="evidence" className="w-full h-full object-cover" />
+                    </a>
+                  ))}
+               </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// =======================
+// Main Component
+// =======================
+const AdminReportPage = ({ isHistory }) => {
   const [reports, setReports] = useState([])
   const [loading, setLoading] = useState(true)
-
-  // 1. Fetch Reports
-  useEffect(() => {
-    fetchReports()
-  }, [])
+  const [selectedReport, setSelectedReport] = useState(null) // สำหรับ Modal
 
   const fetchReports = async () => {
     try {
       setLoading(true)
-      const res = await api.get("/reports") // API เส้นดึง Report ทั้งหมด
+      const res = await api.get("/reports") 
       setReports(res.data)
     } catch (err) {
-      console.error("Failed to fetch reports", err)
+      console.error(err)
     } finally {
       setLoading(false)
     }
   }
 
-  // 2. Update Status Function
+  useEffect(() => {
+    fetchReports()
+  }, [])
+
   const handleUpdateStatus = async (id, newStatus) => {
-    if(!window.confirm(`คุณต้องการเปลี่ยนสถานะเป็น "${newStatus}" ใช่หรือไม่?`)) return;
+    const confirmMsg = newStatus === 'resolved' 
+      ? "ยืนยันว่าผู้ใช้มีความผิดจริง? (จะมีการนับจำนวนครั้งและอาจนำไปสู่การแบน)"
+      : `ต้องการเปลี่ยนสถานะเป็น ${newStatus} ใช่หรือไม่?`;
+
+    if(!window.confirm(confirmMsg)) return;
 
     try {
         await api.patch(`/reports/${id}`, { status: newStatus })
-        // อัปเดต Local State
-        setReports(reports.map(r => r._id === id ? { ...r, status: newStatus } : r))
+        // Update Local State without refetching all
+        setReports(prev => prev.map(r => r._id === id ? { ...r, status: newStatus } : r))
+        
+        // ถ้าเป็น Resolved อาจจะมีการ update user data (count) เราอาจจะ fetch ใหม่ หรือปล่อยไว้ก่อน
+        if(newStatus === 'resolved') fetchReports(); // Fetch ใหม่เพื่อให้เห็น count อัปเดต
     } catch (err) {
-        alert("เกิดข้อผิดพลาด")
-        console.error(err)
+       alert("Update failed")
     }
   }
 
-  // 3. Filter Logic (แยกแท็บ)
+  // Filter Data
   const filteredReports = reports.filter(r => 
     isHistory 
       ? ["resolved", "dismissed"].includes(r.status) 
       : ["pending", "investigating"].includes(r.status)
   )
 
-  const getStatusBadge = (status) => {
-    switch (status) {
-      case "pending": return <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs flex items-center gap-1 w-fit"><Clock size={12}/> รอดำเนินการ</span>
-      case "investigating": return <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-xs flex items-center gap-1 w-fit"><Eye size={12}/> กำลังตรวจสอบ</span>
-      case "resolved": return <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs flex items-center gap-1 w-fit"><CheckCircle2 size={12}/> แก้ไขแล้ว</span>
-      case "dismissed": return <span className="bg-slate-100 text-slate-600 px-2 py-1 rounded-full text-xs flex items-center gap-1 w-fit"><XCircle size={12}/> ยกคำร้อง</span>
-      default: return null
-    }
+  if (loading) return <div className="flex justify-center p-10"><Loader2 className="animate-spin text-indigo-600"/></div>
+
+  // ------------------------------------------------
+  // VIEW 1: INCOMING REPORTS (Grid 2 Columns)
+  // ------------------------------------------------
+  if (!isHistory) {
+    return (
+      <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+           <AlertTriangle className="text-orange-500"/> เรื่องร้องเรียนใหม่ ({filteredReports.length})
+        </h2>
+        
+        {filteredReports.length === 0 ? (
+           <div className="text-center py-20 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">ไม่มีเรื่องร้องเรียนใหม่</div>
+        ) : (
+           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+             {filteredReports.map(report => (
+               <div key={report._id} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-all flex flex-col">
+                  {/* Header Card */}
+                  <div className="flex justify-between items-start mb-4">
+                     <div>
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${report.status === 'investigating' ? 'bg-blue-100 text-blue-700' : 'bg-yellow-100 text-yellow-700'}`}>
+                           {report.status === 'investigating' ? 'กำลังตรวจสอบ' : 'รอตรวจสอบ'}
+                        </span>
+                        <div className="text-xs text-slate-400 mt-1">
+                           {new Date(report.createdAt).toLocaleDateString('th-TH', {day:'numeric', month:'short', year:'2-digit', hour:'2-digit', minute:'2-digit'})}
+                        </div>
+                     </div>
+                     {report.evidenceImages?.length > 0 && (
+                        <span className="text-xs flex items-center gap-1 text-slate-500 bg-slate-100 px-2 py-1 rounded-md">
+                           <ImageIcon size={12}/> มีรูปภาพ
+                        </span>
+                     )}
+                  </div>
+
+                  {/* Content */}
+                  <h3 className="font-bold text-lg mb-2 text-slate-800">{report.reason}</h3>
+                  <p className="text-sm text-slate-600 bg-slate-50 p-3 rounded-lg mb-4 line-clamp-3">
+                     "{report.description}"
+                  </p>
+                  
+                  {/* User Info */}
+                  <div className="flex items-center justify-between text-xs text-slate-500 mt-auto pt-4 border-t border-slate-100">
+                     <div>ถูกรายงาน: <span className="font-semibold text-red-600">{report.targetUser?.name}</span></div>
+                     <button onClick={() => setSelectedReport(report)} className="text-indigo-600 hover:underline">ดูรายละเอียด</button>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="grid grid-cols-2 gap-2 mt-4">
+                     {report.status === 'pending' ? (
+                        <button onClick={() => handleUpdateStatus(report._id, 'investigating')} className="col-span-2 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 font-medium text-sm transition-colors">
+                           รับเรื่อง (ตรวจสอบ)
+                        </button>
+                     ) : (
+                        <>
+                           <button onClick={() => handleUpdateStatus(report._id, 'dismissed')} className="py-2 border border-slate-200 text-slate-600 rounded-lg hover:bg-slate-50 text-sm">
+                              ยกคำร้อง
+                           </button>
+                           <button onClick={() => handleUpdateStatus(report._id, 'resolved')} className="py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm">
+                              อนุมัติ (รายงาน)
+                           </button>
+                        </>
+                     )}
+                  </div>
+               </div>
+             ))}
+           </div>
+        )}
+        {selectedReport && <ReportDetailModal report={selectedReport} onClose={() => setSelectedReport(null)} />}
+      </div>
+    )
   }
 
-  if (loading) return <div className="flex justify-center mt-20"><Loader2 className="animate-spin text-indigo-600" size={40}/></div>
-
+  // ------------------------------------------------
+  // VIEW 2: HISTORY REPORTS (Table)
+  // ------------------------------------------------
   return (
-    <div className="space-y-6 animate-in fade-in zoom-in duration-300">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-800">
-            {isHistory ? "ประวัติการรายงาน" : "เรื่องร้องเรียนใหม่"}
-        </h1>
-        <p className="text-slate-500 text-sm">
-            {isHistory ? "รายการที่ได้รับการตรวจสอบและปิดงานแล้ว" : "รายการที่รอการตรวจสอบจาก Admin"}
-        </p>
+    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+         <Clock className="text-slate-500"/> ประวัติการรายงาน
+      </h2>
+
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="overflow-x-auto">
+           <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50 border-b border-slate-200">
+                 <tr>
+                    <th className="p-4 font-semibold text-slate-600">วันที่</th>
+                    <th className="p-4 font-semibold text-slate-600">หัวข้อ</th>
+                    <th className="p-4 font-semibold text-slate-600">ผู้ถูกรายงาน</th>
+                    <th className="p-4 font-semibold text-slate-600">สถานะ</th>
+                    <th className="p-4 font-semibold text-slate-600 text-right">จัดการ</th>
+                 </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                 {filteredReports.map(report => (
+                    <tr key={report._id} className="hover:bg-slate-50 transition-colors">
+                       <td className="p-4 text-slate-500 whitespace-nowrap">
+                          {new Date(report.createdAt).toLocaleDateString('th-TH')}
+                       </td>
+                       <td className="p-4 font-medium text-slate-800">
+                          {report.reason}
+                          {report.evidenceImages?.length > 0 && <ImageIcon size={14} className="inline ml-2 text-slate-400"/>}
+                       </td>
+                       <td className="p-4">
+                          <div className="flex flex-col">
+                             <span className="font-semibold text-slate-700">{report.targetUser?.name}</span>
+                             <span className="text-xs text-slate-400">Violation: {report.targetUser?.violationCount}</span>
+                          </div>
+                       </td>
+                       <td className="p-4">
+                          {report.status === 'resolved' ? (
+                             <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-red-100 text-red-700 text-xs font-medium">
+                                <CheckCircle2 size={12}/> ผิดจริง
+                             </span>
+                          ) : (
+                             <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-medium">
+                                <XCircle size={12}/> ยกฟ้อง
+                             </span>
+                          )}
+                       </td>
+                       <td className="p-4 text-right">
+                          <button onClick={() => setSelectedReport(report)} className="text-indigo-600 hover:text-indigo-800 font-medium text-xs px-3 py-1.5 border border-indigo-100 rounded-lg hover:bg-indigo-50">
+                             ดูข้อมูล
+                          </button>
+                       </td>
+                    </tr>
+                 ))}
+                 {filteredReports.length === 0 && (
+                    <tr>
+                       <td colSpan={5} className="p-8 text-center text-slate-400">ไม่พบประวัติการรายงาน</td>
+                    </tr>
+                 )}
+              </tbody>
+           </table>
+        </div>
       </div>
-
-      <div className="grid gap-4">
-        {filteredReports.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-xl border border-dashed border-slate-300 text-slate-400">
-                <p>ไม่มีข้อมูลในขณะนี้</p>
-            </div>
-        ) : (
-            filteredReports.map((report) => (
-            <div key={report._id} className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow flex flex-col md:flex-row gap-6">
-                
-                {/* ข้อมูลรายงาน */}
-                <div className="flex-1 space-y-3">
-                    <div className="flex items-center justify-between md:justify-start gap-3">
-                        {getStatusBadge(report.status)}
-                        <span className="text-xs text-slate-400">
-                            {new Date(report.createdAt).toLocaleDateString('th-TH')}
-                        </span>
-                    </div>
-                    
-                    <h3 className="font-bold text-lg flex items-center gap-2">
-                        <AlertTriangle size={18} className="text-red-500" />
-                        {report.reason?.toUpperCase() || "ไม่ระบุหัวข้อ"}
-                    </h3>
-                    
-                    <p className="text-slate-600 text-sm bg-slate-50 p-3 rounded-lg border border-slate-100">
-                        "{report.description}"
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 mt-2">
-                        <span>ผู้แจ้ง: <span className="font-semibold text-indigo-600">{report.reporter?.name || "Unknown"}</span></span>
-                        <span className="hidden md:inline">•</span>
-                        <span>ผู้ถูกรายงาน: <span className="font-semibold text-red-600">{report.targetUser?.name || "Unknown"}</span></span>
-                    </div>
-                </div>
-
-                {/* ปุ่ม Action (เฉพาะหน้า Active) */}
-                {!isHistory && (
-                    <div className="flex md:flex-col gap-2 justify-end border-t md:border-t-0 md:border-l border-slate-100 pt-4 md:pt-0 md:pl-6 min-w-[150px]">
-                        <button 
-                            onClick={() => handleUpdateStatus(report._id, "resolved")}
-                            className="flex-1 px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition-colors shadow-sm"
-                        >
-                            ยืนยัน/แก้ไขแล้ว
-                        </button>
-                        <button 
-                            onClick={() => handleUpdateStatus(report._id, "dismissed")}
-                            className="flex-1 px-4 py-2 bg-white border border-slate-200 text-slate-700 text-sm rounded-lg hover:bg-slate-50 transition-colors"
-                        >
-                            ยกคำร้อง
-                        </button>
-                        
-                        {report.status === 'pending' && (
-                             <button 
-                                onClick={() => handleUpdateStatus(report._id, "investigating")}
-                                className="flex-1 px-4 py-2 text-blue-600 text-xs hover:underline mt-2"
-                             >
-                                กดรับเรื่อง (กำลังตรวจสอบ)
-                             </button>
-                        )}
-                    </div>
-                )}
-            </div>
-            ))
-        )}
-      </div>
+      {selectedReport && <ReportDetailModal report={selectedReport} onClose={() => setSelectedReport(null)} />}
     </div>
   )
 }
 
-// Export 2 Component ย่อย
-export const AdminIncomingReports = () => <ReportTable isHistory={false} />
-export const AdminReportHistory = () => <ReportTable isHistory={true} />
+export const AdminIncomingReports = () => <AdminReportPage isHistory={false} />
+export const AdminReportHistory = () => <AdminReportPage isHistory={true} />

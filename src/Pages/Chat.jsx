@@ -12,18 +12,13 @@ const Chat = () => {
   const [messages, setMessages] = useState([])
   const [message, setMessage] = useState("")
 
-  /* ======================
-      Load Conversations
-     ====================== */
+  
   useEffect(() => {
     api.get("/conversations").then((res) => {
       setChats(res.data)
     })
   }, [])
 
-  /* ======================
-      Load Messages (ครั้งแรก)
-     ====================== */
   useEffect(() => {
     if (!selectedChat) return
 
@@ -32,9 +27,6 @@ const Chat = () => {
     })
   }, [selectedChat])
 
-  /* ======================
-      Socket: join + listen
-     ====================== */
   useEffect(() => {
     if (!selectedChat || !socket?.current) return
 
@@ -42,7 +34,6 @@ const Chat = () => {
 
     const handleNewMessage = (msg) => {
       setMessages((prev) => {
-        // กันข้อความซ้ำ
         if (prev.some((m) => m._id === msg._id)) return prev
         return [...prev, msg]
       })
@@ -55,9 +46,6 @@ const Chat = () => {
     }
   }, [selectedChat, socket])
 
-  /* ======================
-      Send Message
-     ====================== */
   const handleSendMessage = async (e) => {
     e.preventDefault()
     if (!message.trim() || !selectedChat) return

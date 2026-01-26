@@ -14,10 +14,6 @@ import { LoadingProvider } from "./context/LoadingContext"
 import Profile from "./Pages/Profile"
 
 import AdminLayout from './layouts/AdminLayout';
-import AdminProfile from "./Pages/Admin/AdminProfile"
-import AdminFreelancerInfo from "./Pages/Admin/AdminFreelancerInfo"
-import AdminEmployerInfo from "./Pages/Admin/AdminEmployerInfo"
-import AdminEmployerReports from "./Pages/Admin/AdminEmployerReports"
 import AdminUsers from "./Pages/Admin/AdminUsers"
 import { AdminIncomingReports, AdminReportHistory } from "./Pages/Admin/AdminReports"
 
@@ -56,10 +52,6 @@ function App() {
             <Route path="/settings" element={<Settings />} />
             <Route path="/jobboard" element={<JobBoard />} />
 
-            <Route path="/admin/profile" element={<AdminProfile />} />
-            <Route path="/admin/freelancer-info" element={<AdminFreelancerInfo />} />
-            <Route path="/admin/employer-info" element={<AdminEmployerInfo />} />
-            <Route path="/admin/employer-reports" element={<AdminEmployerReports />} />
           </Route>
           <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
             <Route path="/admin" element={<AdminLayout />}>

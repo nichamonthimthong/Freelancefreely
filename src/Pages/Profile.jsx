@@ -1,27 +1,87 @@
 import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import {
-  Mail,
-  Phone,
-  MapPin,
   Calendar,
   Briefcase,
-  Edit2,
-  Save,
   X,
   Award,
   FileText,
-  Globe,
-  Settings,
-  Heart,
   Flag,
-  AlertTriangle, // 1. เพิ่ม Flag และ AlertTriangle
+  AlertTriangle,
+  Loader2,
+  ImagePlus,
+  Star as StarIcon // เปลี่ยนชื่อเพื่อไม่ให้ชนกับ Component Star ด้านล่าง
 } from "lucide-react"
 import api from "../api/axios"
 import BackButton from "../Components/BackButton"
 import { FreelancerCard, JobCard, ReviewCard, SectionCard } from "../Components/Card"
 import CreateFreelancerProfileModal from "../Components/CreateFreelancerProfile"
 
+// ==========================================
+// 1. ฟังก์ชัน Utility สำหรับย่อรูปภาพ (วางไว้นอก Component)
+// ==========================================
+const resizeImage = (file) => {
+  return new Promise((resolve) => {
+    // ถ้าไม่ใช่รูปภาพ ให้คืนค่าไฟล์เดิมกลับไปเลย
+    if (!file.type.match(/image.*/)) {
+      resolve(file)
+      return
+    }
+
+    const reader = new FileReader()
+    reader.readAsDataURL(file)
+
+    reader.onload = (event) => {
+      const img = new Image()
+      img.src = event.target.result
+
+      img.onload = () => {
+        // --- ตั้งค่าขนาดที่ต้องการ ---
+        const MAX_WIDTH = 1024 // กว้างสูงสุด 1024px
+        const MAX_HEIGHT = 1024 // สูงสูงสุด 1024px
+        let width = img.width
+        let height = img.height
+
+        // คำนวณ Aspect Ratio
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width
+            width = MAX_WIDTH
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width *= MAX_HEIGHT / height
+            height = MAX_HEIGHT
+          }
+        }
+
+        // วาดลง Canvas
+        const canvas = document.createElement("canvas")
+        canvas.width = width
+        canvas.height = height
+        const ctx = canvas.getContext("2d")
+        ctx.drawImage(img, 0, 0, width, height)
+
+        // แปลงกลับเป็น File (JPEG quality 0.7 = 70%)
+        canvas.toBlob(
+          (blob) => {
+            const resizedFile = new File([blob], file.name, {
+              type: "image/jpeg",
+              lastModified: Date.now(),
+            })
+            resolve(resizedFile)
+          },
+          "image/jpeg",
+          0.7 // <-- ปรับคุณภาพตรงนี้ (0.1 - 1.0) ยิ่งน้อยไฟล์ยิ่งเล็ก
+        )
+      }
+    }
+  })
+}
+
+// ==========================================
+// 2. Component หลัก Profile
+// ==========================================
 const Profile = () => {
   const { id } = useParams()
   const [profileData, setProfileData] = useState(null)
@@ -31,17 +91,19 @@ const Profile = () => {
   const [reviews, setReviews] = useState([])
   const [isPostModalOpen, setIsPostModalOpen] = useState(false)
 
-  // 2. เพิ่ม State สำหรับ Modal รายงาน
   const [isReportModalOpen, setIsReportModalOpen] = useState(false)
 
   const stats = [
     { label: "งานที่สมัคร", value: myJobs?.length || "-", icon: Briefcase },
     { label: "งานที่เสร็จ", value: myJobs?.filter((job) => job.status === "completed")?.length || "-", icon: Award },
-    { label: "คะแนน", value: reviews.length > 0 ? (reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / reviews.length).toFixed(1) : "-", icon: Star },
+    { 
+      label: "คะแนน", 
+      value: reviews.length > 0 ? (reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / reviews.length).toFixed(1) : "-", 
+      icon: StarIcon // ใช้ icon ที่ rename มา
+    },
     { label: "วันที่เข้าร่วม", value: profileData?.joinDate || "-", icon: Calendar },
   ]
 
-  // ... (ส่วน useEffect เดิมคงไว้เหมือนเดิม) ...
   useEffect(() => {
     const fetchReview = async () => {
       try {
@@ -53,6 +115,7 @@ const Profile = () => {
     }
     fetchReview()
   }, [id])
+
   const fetchJobs = async () => {
     try {
       const [myJobRes, freelancerres] = await Promise.all([api.get(`/jobs/${id}`), api.get(`/freelancers/${id}`)])
@@ -62,6 +125,7 @@ const Profile = () => {
       console.error("Fetch jobs failed", err)
     }
   }
+
   useEffect(() => {
     const fetchProfile = async () => {
       try {
@@ -94,7 +158,6 @@ const Profile = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* LEFT */}
           <div className="space-y-6">
-            {/* 3. แก้ไข Profile Card เพิ่ม relative และ ปุ่ม Report */}
             <div className="bg-white rounded-3xl p-8 shadow-sm text-center relative group">
               {/* ปุ่ม Report มุมขวาบน */}
               <button onClick={() => setIsReportModalOpen(true)} className="absolute top-5 right-5 text-slate-300 hover:text-red-500 p-2 rounded-full hover:bg-red-50 transition-all" title="รายงานผู้ใช้รายนี้">
@@ -212,24 +275,67 @@ const Profile = () => {
   )
 }
 
+// ==========================================
+// 3. Modal Report (พร้อม Resize รูปภาพ)
+// ==========================================
 const ReportUserModal = ({ isOpen, onClose, targetUser, targetId }) => {
   const [reason, setReason] = useState("")
   const [description, setDescription] = useState("")
+  const [images, setImages] = useState([]) // เก็บไฟล์รูป
+  const [previewUrls, setPreviewUrls] = useState([]) // เก็บ URL เพื่อพรีวิว
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  // จัดการเมื่อเลือกรูป
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files)
+    if (files.length + images.length > 5) {
+      alert("อัปโหลดได้สูงสุด 5 รูป")
+      return
+    }
+    setImages([...images, ...files])
+
+    // สร้าง Preview URL
+    const newPreviews = files.map((file) => URL.createObjectURL(file))
+    setPreviewUrls([...previewUrls, ...newPreviews])
+  }
+
+  // ลบรูปที่เลือก
+  const removeImage = (index) => {
+    const newImages = images.filter((_, i) => i !== index)
+    const newPreviews = previewUrls.filter((_, i) => i !== index)
+    setImages(newImages)
+    setPreviewUrls(newPreviews)
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setIsSubmitting(true)
+
     try {
-      await api.post("/reports", {
-        targetUserId: targetId,
-        reason: reason,
-        description: description,
+      const formData = new FormData()
+      formData.append("targetUserId", targetId)
+      formData.append("reason", reason)
+      formData.append("description", description)
+
+      const resizedImages = await Promise.all(
+        images.map(async (image) => {
+          return await resizeImage(image)
+        })
+      )
+      resizedImages.forEach((image) => {
+        formData.append("evidence", image)
       })
+
+      await api.post("/reports", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+       timeout: 30000,
+      })
+
+      alert("ส่งรายงานเรียบร้อยแล้ว")
       onClose()
     } catch (err) {
       console.error(err)
-      const msg = err.response?.data?.message || "เกิดข้อผิดพลาดในการส่งรายงาน"
+      const msg = err.response?.data?.message || "เกิดข้อผิดพลาด"
       alert(msg)
     } finally {
       setIsSubmitting(false)
@@ -239,51 +345,100 @@ const ReportUserModal = ({ isOpen, onClose, targetUser, targetId }) => {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="px-6 py-4 bg-red-50 border-b border-red-100 flex items-center gap-3">
-          <div className="p-2 bg-red-100 rounded-full">
-            <AlertTriangle className="text-red-600" size={20} />
+        <div className="px-6 py-4 bg-red-50 border-b border-red-100 flex items-center justify-between sticky top-0">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-red-100 rounded-full">
+              <AlertTriangle className="text-red-600" size={20} />
+            </div>
+            <h3 className="font-bold text-red-900 text-lg">รายงานผู้ใช้</h3>
           </div>
-          <h3 className="font-bold text-red-900 text-lg">รายงานบัญชีผู้ใช้</h3>
-          <button onClick={onClose} className="ml-auto text-red-400 hover:text-red-700">
-            <X size={20} />
+          <button onClick={onClose} className="text-slate-400 hover:text-red-500 transition-colors">
+            <X size={24} />
           </button>
         </div>
 
-        {/* Body */}
-        <div className="p-6 space-y-4">
-          <p className="text-sm text-slate-600">
-            คุณกำลังรายงานบัญชี: <span className="font-semibold text-slate-900">{targetUser?.name}</span> <br />
-            โปรดระบุสาเหตุเพื่อให้ทีมงานตรวจสอบ
+        {/* Body (Scrollable) */}
+        <div className="p-6 overflow-y-auto custom-scrollbar">
+          <p className="text-sm text-slate-600 mb-4">
+            คุณกำลังรายงานบัญชี: <span className="font-semibold text-slate-900">{targetUser?.name}</span>
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">หัวข้อการรายงาน</label>
-              <select required className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-red-500 outline-none transition-all" value={reason} onChange={(e) => setReason(e.target.value)}>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                หัวข้อการรายงาน <span className="text-red-500">*</span>
+              </label>
+              <select
+                required
+                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              >
                 <option value="">-- เลือกหัวข้อ --</option>
                 <option value="spam">สแปม / โฆษณาขยะ</option>
-                <option value="fake_profile">โปรไฟล์ปลอม / แอบอ้าง</option>
-                <option value="harassment">คุกคาม / ใช้ถ้อยคำไม่เหมาะสม</option>
-                <option value="fraud">ฉ้อโกง / หลอกลวง</option>
-                <option value="inappropriate_content">เนื้อหาไม่เหมาะสม / อนาจาร</option>
+                <option value="fake_profile">โปรไฟล์ปลอม</option>
+                <option value="harassment">คุกคาม / ใช้ถ้อยคำรุนแรง</option>
+                <option value="fraud">ฉ้อโกง</option>
+                <option value="inappropriate_content">เนื้อหาไม่เหมาะสม</option>
                 <option value="other">อื่นๆ</option>
               </select>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">รายละเอียดเพิ่มเติม</label>
-              <textarea className="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg text-sm h-32 resize-none focus:ring-2 focus:ring-red-500 outline-none transition-all" placeholder="อธิบายรายละเอียดเหตุการณ์..." value={description} onChange={(e) => setDescription(e.target.value)} />
+              <textarea
+                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg text-sm h-28 resize-none focus:ring-2 focus:ring-red-500 outline-none"
+                placeholder="ระบุวันเวลา หรือรายละเอียดที่พบเจอ..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
             </div>
 
-            <div className="flex gap-3 pt-2">
-              <button type="button" onClick={onClose} className="flex-1 px-4 py-2 border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 font-medium transition-colors">
+            {/* Image Upload Section */}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-2">หลักฐาน (รูปภาพ)</label>
+              <div className="flex flex-wrap gap-2">
+                {/* ปุ่มเพิ่มรูป */}
+                <label className="w-20 h-20 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:bg-slate-50 hover:border-indigo-400 transition-colors">
+                  <ImagePlus className="text-slate-400" size={24} />
+                  <span className="text-[10px] text-slate-500 mt-1">เพิ่มรูป</span>
+                  <input type="file" multiple accept="image/*" className="hidden" onChange={handleImageChange} />
+                </label>
+
+                {/* Preview รูป */}
+                {previewUrls.map((url, index) => (
+                  <div key={index} className="w-20 h-20 relative group">
+                    <img src={url} alt="preview" className="w-full h-full object-cover rounded-lg border border-slate-200" />
+                    <button
+                      type="button"
+                      onClick={() => removeImage(index)}
+                      className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <X size={12} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-slate-400 mt-2">รองรับไฟล์ JPG, PNG (สูงสุด 5 รูป)</p>
+            </div>
+
+            <div className="pt-4 flex gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex-1 py-2.5 border border-slate-200 rounded-xl text-slate-600 font-medium hover:bg-slate-50"
+              >
                 ยกเลิก
               </button>
-              <button type="submit" disabled={isSubmitting || !reason} className="flex-1 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex justify-center items-center gap-2">
-                {isSubmitting ? "กำลังส่ง..." : "ส่งรายงาน"}
+              <button
+                type="submit"
+                disabled={isSubmitting || !reason}
+                className="flex-1 py-2.5 bg-red-600 text-white rounded-xl font-medium hover:bg-red-700 disabled:opacity-50 flex justify-center items-center gap-2"
+              >
+                {isSubmitting ? <Loader2 className="animate-spin" size={18} /> : "ส่งรายงาน"}
               </button>
             </div>
           </form>

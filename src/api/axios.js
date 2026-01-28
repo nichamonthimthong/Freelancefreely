@@ -3,8 +3,8 @@ import { loadingStore } from "../stores/loadingstore"
 import { useNavigate } from "react-router-dom"
 
 const api = axios.create({
-  // baseURL: "http://localhost:5000/api",
-  baseURL: "https://api-freelancedevhub.vercel.app/api",
+  baseURL: "http://localhost:5000/api",
+  // baseURL: "https://api-freelancedevhub.vercel.app/api",
   timeout: 10000,
 })
 

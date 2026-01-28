@@ -7,6 +7,7 @@ import { ApplicantCard, ProfileCard, SectionCard } from "../Components/Card"
 import { FormatDate, formatRelativeTime } from "../utils/Format"
 import ReviewModal from "../Components/ReviewModal"
 import Input from "../Components/Input"
+import { useStartChat } from "../hooks/useStartChat"
 
 const ApplyModal = ({ jobId, onClose, onSuccess }) => {
   const [form, setForm] = useState({ message: "" })
@@ -65,6 +66,7 @@ const ApplyModal = ({ jobId, onClose, onSuccess }) => {
 
 const JobDetail = () => {
   const { id } = useParams()
+  const { startChat } = useStartChat();
   const [job, setJob] = useState(null)
   const navigate = useNavigate()
 
@@ -73,6 +75,7 @@ const JobDetail = () => {
 
   const [openApplyModal, setOpenApplyModal] = useState(false)
   const [openReviewModal, setOpenReviewModal] = useState(false)
+
 
   const fetchJob = async () => {
     try {
@@ -134,7 +137,7 @@ const JobDetail = () => {
                 <div className="flex-1">
                   <h1 className="text-2xl font-extrabold text-indigo-600 mb-3">{job?.title}</h1>
                   <div className="flex items-center gap-3 text-slate-500 text-sm justify-between">
-                    {job?.createdBy && <ProfileCard userId={job.createdBy} />}
+                    {job?.createdBy && <ProfileCard userId={job.createdBy._id} />}
                     <div className="flex gap-4">
                       <div className="flex flex-row gap-2">
                         <p className="text-black">หมวดหมู่งาน: </p>
@@ -238,7 +241,6 @@ const JobDetail = () => {
                       onSuccess={fetchJob}
                     />
                   )}
-                  
                 </div>
               )}
 
@@ -267,15 +269,26 @@ const JobDetail = () => {
                       งานนี้แล้ว
                     </p>
                   )}
-                  <Link to="/chat" className="bg-slate-100 text-slate-700 py-3 rounded-xl font-bold hover:bg-slate-200 transition-colors flex items-center justify-center gap-2">
+                  <button
+                    onClick={() => {
+                      if (job?.createdBy) {
+                        startChat(
+                          job.createdBy._id,
+                          job.createdBy.name, 
+                          job.createdBy.profilePicture, 
+                        )
+                      }
+                    }}
+                    className="bg-slate-100 text-slate-700 py-3 rounded-xl font-bold hover:bg-slate-200 transition-colors flex items-center justify-center gap-2"
+                  >
                     <MessageCircle size={18} />
                     แชท
-                  </Link>
+                  </button>
                 </div>
               )}
-              {job.completed && <div className="text-sm text-gray-500 text-center mt-4">completed</div>}  
-              {job.isFreelancer && job.status === "in_progress" && <div className="text-sm text-green-600 text-center mt-4">คุณรับงานนี้แล้ว</div>}  
-              {job.isFreelancer && job.status === "rejected" && <div className="text-sm text-red-600 text-center mt-4">คุณปฏิเสธงานนี้แล้ว</div>}  
+              {job.completed && <div className="text-sm text-gray-500 text-center mt-4">completed</div>}
+              {job.isFreelancer && job.status === "in_progress" && <div className="text-sm text-green-600 text-center mt-4">คุณรับงานนี้แล้ว</div>}
+              {job.isFreelancer && job.status === "rejected" && <div className="text-sm text-red-600 text-center mt-4">คุณปฏิเสธงานนี้แล้ว</div>}
             </div>
             {job.status === "offer" && !job.isOwner && (
               <SectionCard>

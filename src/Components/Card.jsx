@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom"
 import { Star, DollarSign, Clock, User, Calendar, Briefcase } from "lucide-react"
 import api from "../api/axios"
 import { FormatDate, formatPrice } from "../utils/Format"
+import { Edit, Trash2, Eye, EyeOff } from "lucide-react"
+
 
 export const JobCard = ({ job }) => {
   const formatMoney = (amount) => Number(amount).toLocaleString("th-TH")
@@ -91,9 +93,11 @@ export const JobCard = ({ job }) => {
   )
 }
 
-export const FreelancerCard = ({ freelancer }) => {
+export const FreelancerCard = ({ freelancer, isOwner = false, onEdit, onRefresh }) => {
   const navigate = useNavigate()
   const [rating, setRating] = useState(freelancer.rating || 0)
+  const [isActive, setIsActive] = useState(freelancer.isActive)
+
   useEffect(() => {
     const fetchstat = async () => {
       try {
@@ -106,6 +110,27 @@ export const FreelancerCard = ({ freelancer }) => {
     fetchstat()
   }, [freelancer.user])
   
+  const handleDelete = async (e) => {
+    e.stopPropagation(); // ไม่ให้กดทะลุไปหน้ารายละเอียด
+    if (!window.confirm("คุณแน่ใจหรือไม่ที่จะลบงานนี้? รูปภาพทั้งหมดจะถูกลบด้วย")) return;
+    
+    try {
+        await api.delete(`/freelancers/${freelancer._id}`);
+        onRefresh && onRefresh(); // รีโหลดหน้า
+    } catch (err) {
+        alert("ลบไม่สำเร็จ");
+    }
+  }
+
+  const handleToggleStatus = async (e) => {
+    e.stopPropagation();
+    try {
+        const res = await api.patch(`/freelancers/${freelancer._id}/status`);
+        setIsActive(res.data.isActive);
+    } catch (err) {
+        console.error("Toggle failed", err);
+    }
+  }
 
   return (
     <div
@@ -119,12 +144,17 @@ export const FreelancerCard = ({ freelancer }) => {
         cursor-pointer
       "
     >
+      {isOwner && (
+          <div className={`absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md text-[10px] font-bold text-white shadow-sm ${isActive ? 'bg-green-500' : 'bg-gray-500'}`}>
+              {isActive ? 'เปิดรับงาน' : 'ปิดรับงาน'}
+          </div>
+      )}
       <div className="relative h-48 overflow-hidden bg-gray-100">
         <img src={freelancer?.banners?.[0]?.url || "/src/assets/image/default-banner.png"} alt={freelancer.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
         <div className="absolute inset-0 bg-linear-to-t from-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       </div>
-      <div className="flex flex-col flex-1 p-5">
-        <div className="mb-4">
+      <div className={`flex flex-col flex-1 p-5 ${isOwner ? 'pb-16' : ''}`}>
+        <div className={`${isOwner ? 'mb-2' : 'mb-4'}`}>
           <div className="flex justify-between items-start gap-2 mb-2">
             <div className="flex items-center gap-1 bg-yellow-50 px-2 py-1 rounded-lg border border-yellow-100">
               <Star size={12} className="text-yellow-500 fill-yellow-500" />
@@ -160,6 +190,39 @@ export const FreelancerCard = ({ freelancer }) => {
           </div>
         </div>
       </div>
+
+      {isOwner && (
+        <div 
+            className="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-100 p-2 flex justify-between items-center z-20"
+            onClick={(e) => e.stopPropagation()} // กดตรงนี้ไม่ไปหน้า detail
+        >
+            {/* Toggle Switch แบบปุ่มกดง่ายๆ */}
+            <button 
+                onClick={handleToggleStatus}
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${isActive ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+            >
+                {isActive ? <Eye size={14}/> : <EyeOff size={14}/>}
+                {isActive ? "แสดงอยู่" : "ซ่อน"}
+            </button>
+
+            <div className="flex gap-1">
+                <button 
+                    onClick={(e) => { e.stopPropagation(); onEdit(); }} 
+                    className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                    title="แก้ไข"
+                >
+                    <Edit size={16} />
+                </button>
+                <button 
+                    onClick={handleDelete}
+                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                    title="ลบ"
+                >
+                    <Trash2 size={16} />
+                </button>
+            </div>
+        </div>
+      )}
     </div>
   )
 }

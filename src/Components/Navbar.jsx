@@ -3,8 +3,10 @@ import { Briefcase, User, LogOut, Settings, MessageCircleMore, Heart, Bell } fro
 import { useState, useRef, useEffect } from "react"
 import api from "../api/axios"
 import NotificationModal from "./NotificationModal"
+import { db } from "../firebase"
+import { collection, query, where, onSnapshot, orderBy } from "firebase/firestore"
 
-const Navbar = ({ socket }) => {
+const Navbar = () => {
   const navigate = useNavigate()
   const [openProfile, setOpenProfile] = useState(false)
   const dropdownRef = useRef(null)
@@ -16,25 +18,55 @@ const Navbar = ({ socket }) => {
 
   const [open, setOpen] = useState(false)
   const [notifications, setNotifications] = useState([])
+  const [totalUnreadChat, setTotalUnreadChat] = useState(0);
 
   useEffect(() => {
-    if (!socket?.current) return
+    if (!user) return;
 
-    api.get("/notifications").then((res) => setNotifications(res.data))
+    // สมมติเก็บแจ้งเตือนใน collection 'notifications'
+    const q = query(
+      collection(db, "notifications"),
+      where("toUserId", "==", user.id), // ดึงเฉพาะของ user เรา
+      orderBy("createdAt", "desc")
+    );
 
-    const handler = (noti) => {
-      setNotifications((prev) => [noti, ...prev])
-    }
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const notiData = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+      setNotifications(notiData);
+    });
 
-    socket.current.on("notification", handler)
-
-    return () => {
-      socket.current.off("notification", handler)
-    }
-  }, [socket])
+    return () => unsubscribe();
+  }, [user?.id]); // run ใหม่ถ้า user เปลี่ยน
 
   const unread = notifications.filter((n) => !n.isRead).length
 
+  // เพิ่ม useEffect สำหรับดึงตัวเลขแชท
+  useEffect(() => {
+    if (!user || !user.id) return;
+
+    // query ห้องแชททั้งหมดที่เราอยู่
+    const q = query(
+        collection(db, "chats"), 
+        where("participants", "array-contains", user.id)
+    );
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      let total = 0;
+      snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        // ดึงเลข unread ของเราออกมาบวก
+        if (data.unreadCounts && data.unreadCounts[user.id]) {
+            total += data.unreadCounts[user.id];
+        }
+      });
+      setTotalUnreadChat(total);
+    });
+
+    return () => unsubscribe();
+  }, [user?.id]);
 
   useEffect(() => {
   const syncProfilePic = () => {
@@ -47,7 +79,6 @@ const Navbar = ({ socket }) => {
 
   return () => window.removeEventListener("storage", syncProfilePic)
 }, [])
-
 
   const handleLogout = () => {
     setOpenProfile(false)
@@ -63,7 +94,6 @@ const Navbar = ({ socket }) => {
         setOpenProfile(false)
       }
     }
-
     document.addEventListener("mousedown", handleClickOutside)
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
@@ -108,8 +138,14 @@ const Navbar = ({ socket }) => {
 
                 <span className="h-6 border-1 border-gray-700" />
                 {/* chat */}
-                <Link to="/chat" className="text-gray-300 hover:text-indigo-400">
+                <Link to="/chat" className="relative text-gray-300 hover:text-indigo-400">
                   <MessageCircleMore size={20} />
+                  {/* แสดงจุดแดงแจ้งเตือน */}
+                  {totalUnreadChat > 0 && (
+                    <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-slate-950">
+                      {totalUnreadChat > 99 ? '99+' : totalUnreadChat}
+                    </span>
+                  )}
                 </Link>
                 <button onClick={() => setOpen(!open)} className="relative">
                   <Bell />
@@ -120,7 +156,7 @@ const Navbar = ({ socket }) => {
                     notifications={notifications}
                     onClose={() => {
                       setOpen(false)
-                      api.post("/notifications/read")
+                      
                     }}
                   />
                 )}

@@ -4,7 +4,8 @@ import { Link, useParams } from "react-router-dom"
 import BackButton from "../Components/BackButton"
 import api from "../api/axios"
 import { ReviewCard } from "../Components/Card"
-import Input  from "../Components/Input"
+import Input from "../Components/Input"
+import { useStartChat } from "../hooks/useStartChat"
 
 const CreateOfferModal = ({ freelancerId, onClose }) => {
   const [errors, setErrors] = useState({})
@@ -92,6 +93,7 @@ const RatingBar = ({ label, score }) => (
 
 const DetailFreelancer = () => {
   const { id } = useParams()
+  const { startChat } = useStartChat();
   const [currentUser, setCurrentUser] = useState(null)
   const [freelancers, setFreelancers] = useState(null)
   const [reviews, setReviews] = useState([])
@@ -258,10 +260,19 @@ const DetailFreelancer = () => {
                     <button onClick={() => setOpenOfferModal(true)} className="bg-indigo-600 text-white py-3.5 rounded-xl font-bold hover:bg-indigo-700 transition-shadow shadow-lg shadow-indigo-200 flex items-center justify-center gap-2">
                       จ้างงานนี้
                     </button>
-                    <Link to="/chat" className="bg-white border border-gray-200 text-slate-700 py-3.5 rounded-xl font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
+                    <button
+                      onClick={() =>
+                        startChat(
+                          freelancers.user._id, // ID ฟรีแลนซ์
+                          freelancers.user.name, // ชื่อ
+                          freelancers.user.profilePicture, // รูป
+                        )
+                      }
+                      className="bg-white border border-gray-200 text-slate-700 py-3.5 rounded-xl font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                    >
                       <MessageCircle size={18} />
                       ทักแชทสอบถาม
-                    </Link>
+                    </button>
                   </>
                 )}
               </div>

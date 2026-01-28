@@ -5,7 +5,7 @@ import api from "../../api/axios"
 import BackButton from "../../Components/BackButton"
 import { FreelancerCard, JobCard, ReviewCard, SectionCard } from "../../Components/Card"
 // import { formatPhone } from "../../utils/Format"
-import CreateFreelancerProfileModal from "../../Components/CreateFreelancerProfile"
+import FreelancerProfileModal from "../../Components/CreateFreelancerProfile"
 
 const inputBase = "w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
 
@@ -20,13 +20,14 @@ const Profile = () => {
   // const [favoriteFreelancers, setFavoriteFreelancers] = useState([])
   // const [isFavorite, setIsFavorite] = useState(false)
 
-  
   const [reviews, setReviews] = useState([])
   const [isPostModalOpen, setIsPostModalOpen] = useState(false)
-  
+
   const [avatarFile, setAvatarFile] = useState(null)
   const [resumeFile, setResumeFile] = useState(null)
-  
+
+  const [editData, setEditData] = useState(null)
+
   const stats = [
     { label: "งานที่สมัคร", value: myJobs?.length || "-", icon: Briefcase },
     { label: "งานที่เสร็จ", value: myJobs?.filter((job) => job.status === "completed")?.length || "-", icon: Award },
@@ -46,22 +47,22 @@ const Profile = () => {
     fetchReview()
   }, [])
 
-const fetchJobs = async () => {
-      try {
-        const [myJobRes, freelancerres] = await Promise.all([
-          api.get("/jobs/me"),
-          api.get("/freelancers/me"),
-          // api.get("/jobs/favorite"),
-          // api.get("/freelancers/favorite"),
-        ])
-        setMyJobs(myJobRes.data || [])
-        setFreelanceprofile(freelancerres.data || [])
-        // setFavoriteJobs(favRes.data || [])
-        // setFavoriteFreelancers(favFreelancerRes.data || [])
-      } catch (err) {
-        console.error("Fetch jobs failed", err)
-      }
+  const fetchJobs = async () => {
+    try {
+      const [myJobRes, freelancerres] = await Promise.all([
+        api.get("/jobs/me"),
+        api.get("/freelancers/me"),
+        // api.get("/jobs/favorite"),
+        // api.get("/freelancers/favorite"),
+      ])
+      setMyJobs(myJobRes.data || [])
+      setFreelanceprofile(freelancerres.data || [])
+      // setFavoriteJobs(favRes.data || [])
+      // setFavoriteFreelancers(favFreelancerRes.data || [])
+    } catch (err) {
+      console.error("Fetch jobs failed", err)
     }
+  }
 
   useEffect(() => {
     const fetchJobs = async () => {
@@ -411,7 +412,16 @@ const fetchJobs = async () => {
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           {freelanceprofile.map((freelancer) => (
-                            <FreelancerCard key={freelancer._id} freelancer={freelancer} />
+                            <FreelancerCard
+                              key={freelancer._id}
+                              freelancer={freelancer}
+                              isOwner={true}
+                              onEdit={() => {
+                                setEditData(freelancer) // เก็บข้อมูลที่จะแก้
+                                setIsPostModalOpen(true) // เปิด Modal
+                              }}
+                              onRefresh={fetchJobs}
+                            />
                           ))}
                         </div>
                       </>
@@ -454,12 +464,28 @@ const fetchJobs = async () => {
                 </div>
               )}
             </SectionCard>
+            {/*             
             {isPostModalOpen && (
               <CreateFreelancerProfileModal
                 onClose={() => setIsPostModalOpen(false)}
                 onSuccess={() => {
                   fetchJobs()
                 }}
+              />
+            )}
+             */}
+
+            {isPostModalOpen && (
+              <FreelancerProfileModal
+                onClose={() => {
+                  setIsPostModalOpen(false)
+                  setEditData(null) // Clear data เมื่อปิด
+                }}
+                onSuccess={() => {
+                  fetchJobs()
+                }}
+                initialData={editData} // ส่งข้อมูลไป (ถ้ามีคือ Edit)
+                isEdit={!!editData} // แปลงเป็น Boolean
               />
             )}
 

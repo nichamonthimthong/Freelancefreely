@@ -116,8 +116,9 @@ const DetailFreelancer = () => {
         setCurrentUser(JSON.parse(localStorage.getItem("user")))
 
         const freelancerRes = await api.get(`/freelancers/detail/${id}`)
+        console.log(freelancerRes.data)
         setFreelancers(freelancerRes.data)
-        const [statsRes, reviewsRes] = await Promise.all([api.get(`/reviews/${freelancerRes.data.user}/rating`), api.get(`/reviews/${freelancerRes.data.user}`)])
+        const [statsRes, reviewsRes] = await Promise.all([api.get(`/reviews/${freelancerRes.data.user._id}/rating`), api.get(`/reviews/${freelancerRes.data.user._id}`)])
 
         setStats(statsRes.data || { avgRating: 0, totalReviews: 0 })
         setReviews(reviewsRes.data || [])
@@ -263,9 +264,9 @@ const DetailFreelancer = () => {
                     <button
                       onClick={() =>
                         startChat(
-                          freelancers.user._id, // ID ฟรีแลนซ์
-                          freelancers.user.name, // ชื่อ
-                          freelancers.user.profilePicture, // รูป
+                          freelancers.user._id, 
+                          freelancers.user.name, 
+                          freelancers.user.profilePicture,
                         )
                       }
                       className="bg-white border border-gray-200 text-slate-700 py-3.5 rounded-xl font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"

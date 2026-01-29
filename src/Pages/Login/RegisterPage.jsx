@@ -5,7 +5,6 @@ import Input from "../../Components/Input"
 import { useNavigate } from "react-router-dom"
 import api from "../../api/axios"
 
-/* ---------------- Success Modal ---------------- */
 const SuccessModal = ({ isOpen, onClose }) => {
   if (!isOpen) return null
   return (
@@ -25,7 +24,7 @@ const SuccessModal = ({ isOpen, onClose }) => {
   )
 }
 
-/* ---------------- Register Page ---------------- */
+
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
     prefix: "",

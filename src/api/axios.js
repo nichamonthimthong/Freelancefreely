@@ -1,10 +1,12 @@
 import axios from "axios"
 import { loadingStore } from "../stores/loadingstore"
-import { useNavigate } from "react-router-dom"
+
+const baseURL = import.meta.env.MODE === "production" 
+  ? "https://api-freelancedevhub.vercel.app/api" 
+  : "http://localhost:5000/api"
 
 const api = axios.create({
-  // baseURL: "http://localhost:5000/api",
-  baseURL: "https://api-freelancedevhub.vercel.app/api",
+  baseURL: baseURL,
   timeout: 10000,
 })
 
@@ -54,14 +56,14 @@ api.interceptors.response.use(
     // }
     if (status === 401) {
       const isLoginApi = error.config?.url?.includes("/login")
-      const navigate = useNavigate()
+
 
       if (isLoginApi) {
         console.warn(data.message || "Login failed")
       } else {
         alert("Session หมดอายุ กรุณาเข้าสู่ระบบใหม่")
         localStorage.removeItem("token")
-        navigate("/login", { replace: true })
+        window.location.href = "/login"
       }
     }
 

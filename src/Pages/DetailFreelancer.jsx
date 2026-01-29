@@ -6,6 +6,7 @@ import api from "../api/axios"
 import { ReviewCard } from "../Components/Card"
 import Input from "../Components/Input"
 import { useStartChat } from "../hooks/useStartChat"
+import { formatRelativeTime } from "../utils/Format"
 
 const CreateOfferModal = ({ freelancerId, onClose }) => {
   const [errors, setErrors] = useState({})
@@ -93,7 +94,7 @@ const RatingBar = ({ label, score }) => (
 
 const DetailFreelancer = () => {
   const { id } = useParams()
-  const { startChat } = useStartChat();
+  const { startChat } = useStartChat()
   const [currentUser, setCurrentUser] = useState(null)
   const [freelancers, setFreelancers] = useState(null)
   const [reviews, setReviews] = useState([])
@@ -114,9 +115,7 @@ const DetailFreelancer = () => {
     const fetchData = async () => {
       try {
         setCurrentUser(JSON.parse(localStorage.getItem("user")))
-
         const freelancerRes = await api.get(`/freelancers/detail/${id}`)
-        console.log(freelancerRes.data)
         setFreelancers(freelancerRes.data)
         const [statsRes, reviewsRes] = await Promise.all([api.get(`/reviews/${freelancerRes.data.user._id}/rating`), api.get(`/reviews/${freelancerRes.data.user._id}`)])
 
@@ -193,6 +192,34 @@ const DetailFreelancer = () => {
               <p className="text-slate-600 font-medium text-sm leading-relaxed whitespace-pre-line">{freelancers?.description}</p>
             </div>
 
+            <div className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm">
+              <div className="flex flex-col sm:flex-row items-center gap-6">
+                <div className="relative">
+                  <img src={freelancers?.user?.profilePicture || "/default-avatar.png"} alt="Profile" className="w-24 h-24 rounded-full object-cover border-4 border-indigo-50" />
+                  <div className="absolute bottom-1 right-1 bg-green-500 w-5 h-5 rounded-full border-2 border-white"></div>
+                </div>
+                <div className="flex-1 text-center sm:text-left">
+                  <h3 className="text-xl font-bold text-slate-800">{freelancers?.user?.name || "ชื่อฟรีแลนซ์"}</h3>
+                  <p className="text-slate-500 text-sm mb-3">เข้าร่วมเมื่อ {formatRelativeTime(freelancers?.user?.created_at)}</p>
+                  <div className="flex flex-wrap justify-center sm:justify-start gap-4">
+                    <div className="flex items-center gap-1 text-sm font-medium text-slate-700">
+                      <Star size={16} className="text-yellow-400 fill-yellow-400" />
+                      <span>
+                        {stats.avgRating} ({stats.totalReviews} รีวิว)
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 text-sm font-medium text-slate-700">
+                      <CheckCircle size={16} className="text-indigo-500" />
+                      <span>ยืนยันตัวตนแล้ว</span>
+                    </div>
+                  </div>
+                </div>
+                <Link to={`/profile/${freelancers?.user?._id}`} className="px-6 py-2 border border-indigo-600 text-indigo-600 rounded-xl font-semibold hover:bg-indigo-50 transition">
+                  ดูโปรไฟล์
+                </Link>
+              </div>
+            </div>
+
             {/* 2. Review Section (New!) */}
             <div className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm">
               <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
@@ -261,16 +288,7 @@ const DetailFreelancer = () => {
                     <button onClick={() => setOpenOfferModal(true)} className="bg-indigo-600 text-white py-3.5 rounded-xl font-bold hover:bg-indigo-700 transition-shadow shadow-lg shadow-indigo-200 flex items-center justify-center gap-2">
                       จ้างงานนี้
                     </button>
-                    <button
-                      onClick={() =>
-                        startChat(
-                          freelancers.user._id, 
-                          freelancers.user.name, 
-                          freelancers.user.profilePicture,
-                        )
-                      }
-                      className="bg-white border border-gray-200 text-slate-700 py-3.5 rounded-xl font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
-                    >
+                    <button onClick={() => startChat(freelancers.user._id, freelancers.user.name, freelancers.user.profilePicture)} className="bg-white border border-gray-200 text-slate-700 py-3.5 rounded-xl font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
                       <MessageCircle size={18} />
                       ทักแชทสอบถาม
                     </button>

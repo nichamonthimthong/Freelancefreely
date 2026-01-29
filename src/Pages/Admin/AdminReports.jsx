@@ -115,7 +115,7 @@ const AdminReportPage = ({ isHistory }) => {
   // ------------------------------------------------
   if (!isHistory) {
     return (
-      <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="w-full animate-in fade-in slide-in-from-bottom-4 duration-500 p-4 md:p-8 max-w-7xl mx-auto">
         <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
            <AlertTriangle className="text-orange-500"/> เรื่องร้องเรียนใหม่ ({filteredReports.length})
         </h2>
@@ -185,7 +185,7 @@ const AdminReportPage = ({ isHistory }) => {
   // VIEW 2: HISTORY REPORTS (Table)
   // ------------------------------------------------
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="w-full animate-in fade-in slide-in-from-bottom-4 duration-500 p-4 md:p-8 max-w-7xl mx-auto">
       <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
          <Clock className="text-slate-500"/> ประวัติการรายงาน
       </h2>

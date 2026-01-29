@@ -64,9 +64,10 @@ const LoginPage = () => {
   }
 
   return (
-    <div className="w-full max-w-md mt-12 bg-white rounded-3xl shadow-2xl shadow-black/20 overflow-hidden border border-slate-100">
+    <div  className="flex flex-1 bg-[#0F172A] pb-12">
+      <div className="w-full max-w-md mt-12 mx-auto bg-white rounded-3xl shadow-2xl shadow-black/20 overflow-hidden border border-slate-100">
       {/* Header */}
-      <div className="px-8 pt-8 pb-6 text-center">
+      <div className="px-8 pt-8 pb-6  text-center">
         <div className="mx-auto w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center mb-4 text-indigo-600">
           <LogIn size={24} />
         </div>
@@ -117,6 +118,7 @@ const LoginPage = () => {
           </p>
         </div>
       </div>
+    </div>
     </div>
   )
 }

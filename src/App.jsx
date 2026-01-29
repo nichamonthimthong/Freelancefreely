@@ -13,6 +13,7 @@ import DetailFreelancer from "./Pages/DetailFreelancer"
 import { LoadingProvider } from "./context/LoadingContext"
 import Profile from "./Pages/Profile"
 
+import AdminProfile from "./Pages/Admin/AdminProfile"
 import AdminLayout from './layouts/AdminLayout';
 import AdminUsers from "./Pages/Admin/AdminUsers"
 import { AdminIncomingReports, AdminReportHistory } from "./Pages/Admin/AdminReports"
@@ -55,15 +56,12 @@ function App() {
           </Route>
           <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
             <Route path="/admin" element={<AdminLayout />}>
-              {/* ใช้ Relative Path (ไม่ต้องมี /admin นำหน้า) */}
               <Route index element={<Navigate to="users" replace />} />
-              
+              <Route path="adminprofile" element={<AdminProfile />} />
+              <Route path="chat" element={<Chat />} />
               <Route path="users" element={<AdminUsers />} />
               <Route path="reports" element={<AdminIncomingReports />} />
               <Route path="report-history" element={<AdminReportHistory />} />
-              
-              {/* ถ้ามีหน้าอื่นๆ ให้ใส่ตรงนี้ */}
-              {/* <Route path="profile" element={<AdminProfile />} /> */}
             </Route>
           </Route>
         </Routes>

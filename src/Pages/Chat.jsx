@@ -152,7 +152,7 @@ const Chat = () => {
   const currentPartner = currentChatData?.participantDetails[currentPartnerId]
 
   return (
-    <div className="flex h-[calc(100vh-64px)] w-screen bg-slate-50 font-['Prompt'] relative">
+    <div className="flex flex-1 bg-slate-50 font-['Prompt'] relative">
       {/* --- Sidebar List --- */}
       <div className={`w-full md:w-80 lg:w-96 bg-white border-r border-gray-200 flex flex-col ${currentChatId ? "hidden md:flex" : "flex"}`}>
         <div className="p-4 border-b border-gray-100">

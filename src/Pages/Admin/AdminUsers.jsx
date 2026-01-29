@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
-import { Search, CheckCircle, Ban, Loader2, Eye, X, Mail, Phone, Calendar, ShieldAlert } from "lucide-react"
+import { Search, CheckCircle, Ban, Loader2, Eye, X, Mail, Phone, Calendar, ShieldAlert, MessageCircle } from "lucide-react"
 import api from "../../api/axios"
+import { useStartChat } from "../../hooks/useStartChat"
 
 // ==============================
 // 1. Modal แสดงรายละเอียดผู้ใช้
@@ -84,6 +85,8 @@ const AdminUsers = () => {
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedUser, setSelectedUser] = useState(null) // State สำหรับ Modal
 
+  const { startChat } = useStartChat()
+
   // Fetch Users
   useEffect(() => {
     fetchUsers()
@@ -133,7 +136,7 @@ const AdminUsers = () => {
     )
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 pb-20">
+    <div className="w-full space-y-6 animate-in fade-in duration-500 pb-20 p-4 md:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">จัดการผู้ใช้งาน</h1>
@@ -167,7 +170,7 @@ const AdminUsers = () => {
                 </tr>
               ) : (
                 filteredUsers.map((user) => (
-                  <tr key={user._id} className="hover:bg-slate-50 transition-colors group">
+                  <tr key={user._id} onClick={() => setSelectedUser(user)} className="hover:bg-slate-50 transition-colors group">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 font-bold overflow-hidden">{user.profilePicture ? <img src={user.profilePicture} className="w-full h-full object-cover" /> : user.name?.[0]}</div>
@@ -192,8 +195,11 @@ const AdminUsers = () => {
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2">
                         {/* ปุ่มดูรายละเอียด */}
-                        <button onClick={() => setSelectedUser(user)} className="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="ดูรายละเอียด">
+                        {/* <button onClick={() => setSelectedUser(user)} className="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="ดูรายละเอียด">
                           <Eye size={18} />
+                        </button> */}
+                        <button onClick={() => startChat(user._id, user.name, user.profilePicture)} className="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="แชทกับผู้ใช้">
+                          <MessageCircle size={18} />
                         </button>
 
                         {/* ปุ่มแบน */}

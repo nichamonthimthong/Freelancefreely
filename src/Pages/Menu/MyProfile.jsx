@@ -92,7 +92,7 @@ const Profile = () => {
             day: "numeric",
           }),
         }
-        // localStorage.setItem("profilePic", JSON.stringify(res.data.profilePicture))
+        localStorage.setItem("profilePic", JSON.stringify(res.data.profilePicture))
         setProfileData(data)
         setOriginalData(data)
       } catch (err) {

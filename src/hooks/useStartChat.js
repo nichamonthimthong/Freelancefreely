@@ -1,5 +1,5 @@
 import { db } from "../firebase"
-import { collection, query, where, getDocs, addDoc, serverTimestamp } from "firebase/firestore"
+import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, updateDoc } from "firebase/firestore"
 import { useNavigate } from "react-router-dom"
 
 export const useStartChat = () => {
@@ -17,7 +17,8 @@ export const useStartChat = () => {
     if (currentUserId === targetUserId) {
       return alert("ไม่สามารถแชทกับตัวเองได้")
     }
-
+    const chatBasePath = currentUser.role === "admin" ? "/admin/chat" : "/chat"
+    
     try {
       const chatsRef = collection(db, "chats")
       const q = query(chatsRef, where("participants", "array-contains", currentUserId))
@@ -32,34 +33,36 @@ export const useStartChat = () => {
         }
       })
 
+      const safeCurrentName = currentUser.name || "ไม่ระบุชื่อ"
+      const safeCurrentPic = currentProfile || ""
+      const safeTargetName = targetUserName || "ไม่ระบุชื่อ"
+      const safeTargetPic = targetUserPic || ""
+      const participantDetails = {
+        [currentUserId]: {
+          name: safeCurrentName,
+          pic: safeCurrentPic,
+        },
+        [targetUserId]: {
+          name: safeTargetName,
+          pic: safeTargetPic,
+        },
+      }
+
       if (existingChatId) {
-        navigate(`/chat?id=${existingChatId}`)
+        const chatDocRef = doc(db, "chats", existingChatId)
+        await updateDoc(chatDocRef, {
+          participantDetails: participantDetails, // ทับข้อมูลเดิมด้วยตัวล่าสุด
+          updatedAt: serverTimestamp()
+        })
+        navigate(`${chatBasePath}?id=${existingChatId}`)
       } else {
-        // --- จุดที่แก้: ใส่ || "" กันไว้ทุกตัว ---
-
-        // เตรียมข้อมูลให้ชัวร์ก่อนส่ง
-        const safeCurrentName = currentUser.name || "ไม่ระบุชื่อ"
-        const safeCurrentPic = currentProfile || ""
-
-        const safeTargetName = targetUserName || "ไม่ระบุชื่อ"
-        const safeTargetPic = targetUserPic || ""
-
         const newChatRef = await addDoc(collection(db, "chats"), {
           participants: [currentUserId, targetUserId],
-          participantDetails: {
-            [currentUserId]: {
-              name: safeCurrentName,
-              pic: safeCurrentPic,
-            },
-            [targetUserId]: {
-              name: safeTargetName,
-              pic: safeTargetPic,
-            },
-          },
+          participantDetails: participantDetails,
           lastMessage: "เริ่มการสนทนา",
           updatedAt: serverTimestamp(),
         })
-        navigate(`/chat?id=${newChatRef.id}`)
+        navigate(`${chatBasePath}?id=${newChatRef.id}`)
       }
     } catch (error) {
       console.error("Error starting chat:", error)

@@ -197,7 +197,7 @@ export default function RegisterPage() {
 
           <Input as="textarea" label="ที่อยู่ปัจจุบัน" name="address" value={formData.address} onChange={handleChange} icon={MapPin} error={errors.address} />
 
-          <div>
+          {/* <div>
             <label className="block text-sm font-semibold mb-2">ประเภทผู้ใช้งาน</label>
 
             <div className="grid grid-cols-2 gap-4">
@@ -218,7 +218,7 @@ export default function RegisterPage() {
             </div>
 
             {errors.role && <p className="text-xs text-red-500 mt-1">{errors.role}</p>}
-          </div>
+          </div> */}
 
           <Input label="รหัสผ่าน" name="password" value={formData.password} onChange={handleChange} icon={Lock} passwordToggle error={errors.password} />
 

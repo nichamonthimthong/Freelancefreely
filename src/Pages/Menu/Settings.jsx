@@ -1,22 +1,134 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, Settings as SettingsIcon, Bell, Lock, Shield, User } from "lucide-react";
-import Navbar from "../../Components/Navbar";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom"; // สำหรับ Redirect
+import { Settings as SettingsIcon, Bell, Lock, User, Save, Trash2 } from "lucide-react";
+import axios from "axios"; // อย่าลืม npm install axios
 import BackButton from "../../Components/BackButton";
 
 const Settings = () => {
-  const [activeTab, setActiveTab] = useState("notifications");
-  const [notifications, setNotifications] = useState({
-    email: true,
-    push: false,
-    jobAlerts: true
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("security");
+  const [loading, setLoading] = useState(false);
+
+  // State สำหรับข้อมูล User
+  const [userData, setUserData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    firstName: "", // เพิ่มถ้ามีใน UI
+    lastName: ""   // เพิ่มถ้ามีใน UI
   });
 
+  // State สำหรับเปลี่ยนรหัสผ่าน
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: ""
+  });
+
+  // State สำหรับ Notifications (Mock ไว้ก่อน หรือจะเก็บลง DB ก็ได้)
+  // const [notifications, setNotifications] = useState({
+  //   email: true,
+  //   push: false,
+  //   jobAlerts: true
+  // });
+
   const tabs = [
-    { id: "notifications", label: "การแจ้งเตือน", icon: Bell },
+    // { id: "notifications", label: "การแจ้งเตือน", icon: Bell },
     { id: "security", label: "ความปลอดภัย", icon: Lock },
     { id: "account", label: "บัญชี", icon: User }
   ];
+
+  // Helper สำหรับดึง Token
+  const getAuthHeader = () => {
+    const token = localStorage.getItem("token"); // หรือ key ที่คุณเก็บ token ไว้
+    return { headers: { Authorization: `Bearer ${token}` } };
+  };
+
+  // 1. Fetch User Data เมื่อโหลดหน้าเว็บ
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await axios.get("http://localhost:5000/api/users/me", getAuthHeader());
+        setUserData({
+          name: res.data.name || "",
+          email: res.data.email || "",
+          phone: res.data.phone || "",
+          firstName: res.data.firstName || "",
+          lastName: res.data.lastName || ""
+        });
+      } catch (err) {
+        console.error("Failed to fetch user", err);
+      }
+    };
+    fetchUser();
+  }, []);
+
+  // 2. Handle Update Profile
+  const handleUpdateProfile = async () => {
+    setLoading(true);
+    try {
+      // ส่งข้อมูลไป update
+      await axios.put("http://localhost:5000/api/users", userData, getAuthHeader());
+      alert("บันทึกข้อมูลเรียบร้อยแล้ว");
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || "เกิดข้อผิดพลาดในการบันทึก");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 3. Handle Change Password
+  const handleChangePassword = async () => {
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      alert("รหัสผ่านใหม่ไม่ตรงกัน");
+      return;
+    }
+    if (passwordData.newPassword.length < 6) {
+        alert("รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร");
+        return;
+    }
+
+    setLoading(true);
+    try {
+      await axios.put(
+        "http://localhost:5000/api/users/change-password",
+        {
+          currentPassword: passwordData.currentPassword,
+          newPassword: passwordData.newPassword
+        },
+        getAuthHeader()
+      );
+      alert("เปลี่ยนรหัสผ่านสำเร็จ");
+      setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || "รหัสผ่านเดิมไม่ถูกต้อง");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 4. Handle Delete Account
+  const handleDeleteAccount = async () => {
+    if (window.confirm("คุณแน่ใจหรือไม่ที่จะลบบัญชี? การกระทำนี้ไม่สามารถย้อนกลับได้")) {
+      setLoading(true);
+      try {
+        await axios.delete("http://localhost:5000/api/users", getAuthHeader());
+        
+        // Clear LocalStorage & Redirect
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        alert("บัญชีของคุณถูกลบเรียบร้อยแล้ว");
+        navigate("/login"); // หรือหน้าแรก
+      } catch (err) {
+        console.error(err);
+        alert("เกิดข้อผิดพลาดในการลบบัญชี");
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
 
   return (
     <div className="flex flex-1 min-h-screen bg-slate-50">
@@ -62,66 +174,8 @@ const Settings = () => {
 
           {/* Content Area */}
           <div className="lg:col-span-3">
-            {/* Notifications Tab */}
-            {activeTab === "notifications" && (
-              <div className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm">
-                <div className="flex items-center gap-3 mb-6">
-                  <Bell size={24} className="text-indigo-600" />
-                  <h2 className="text-2xl font-bold text-slate-800">การแจ้งเตือน</h2>
-                </div>
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
-                    <div>
-                      <h3 className="font-semibold text-slate-800 mb-1">อีเมลแจ้งเตือน</h3>
-                      <p className="text-sm text-slate-500">รับการแจ้งเตือนผ่านอีเมล</p>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={notifications.email}
-                        onChange={(e) => setNotifications({...notifications, email: e.target.checked})}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-                    </label>
-                  </div>
-
-                  <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
-                    <div>
-                      <h3 className="font-semibold text-slate-800 mb-1">Push Notifications</h3>
-                      <p className="text-sm text-slate-500">รับการแจ้งเตือนแบบ Push</p>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={notifications.push}
-                        onChange={(e) => setNotifications({...notifications, push: e.target.checked})}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-                    </label>
-                  </div>
-
-                  <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
-                    <div>
-                      <h3 className="font-semibold text-slate-800 mb-1">แจ้งเตือนงานใหม่</h3>
-                      <p className="text-sm text-slate-500">รับการแจ้งเตือนเมื่อมีงานใหม่ที่ตรงกับความสนใจ</p>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={notifications.jobAlerts}
-                        onChange={(e) => setNotifications({...notifications, jobAlerts: e.target.checked})}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-                    </label>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Security Tab */}
+            
+            {/* --- Security Tab --- */}
             {activeTab === "security" && (
               <div className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm">
                 <div className="flex items-center gap-3 mb-6">
@@ -136,6 +190,8 @@ const Settings = () => {
                         <label className="block text-sm font-medium text-slate-700 mb-2">รหัสผ่านปัจจุบัน</label>
                         <input
                           type="password"
+                          value={passwordData.currentPassword}
+                          onChange={(e) => setPasswordData({...passwordData, currentPassword: e.target.value})}
                           className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
                           placeholder="••••••••"
                         />
@@ -144,6 +200,8 @@ const Settings = () => {
                         <label className="block text-sm font-medium text-slate-700 mb-2">รหัสผ่านใหม่</label>
                         <input
                           type="password"
+                          value={passwordData.newPassword}
+                          onChange={(e) => setPasswordData({...passwordData, newPassword: e.target.value})}
                           className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
                           placeholder="••••••••"
                         />
@@ -152,33 +210,26 @@ const Settings = () => {
                         <label className="block text-sm font-medium text-slate-700 mb-2">ยืนยันรหัสผ่านใหม่</label>
                         <input
                           type="password"
+                          value={passwordData.confirmPassword}
+                          onChange={(e) => setPasswordData({...passwordData, confirmPassword: e.target.value})}
                           className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
                           placeholder="••••••••"
                         />
                       </div>
-                      <button className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors">
-                        เปลี่ยนรหัสผ่าน
+                      <button 
+                        onClick={handleChangePassword}
+                        disabled={loading}
+                        className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors disabled:bg-indigo-400"
+                      >
+                        {loading ? "กำลังบันทึก..." : "เปลี่ยนรหัสผ่าน"}
                       </button>
                     </div>
-                  </div>
-
-                  <div className="p-6 bg-slate-50 rounded-xl">
-                    <h3 className="font-semibold text-slate-800 mb-4 flex items-center gap-2">
-                      <Shield size={20} />
-                      การยืนยันตัวตนสองขั้นตอน
-                    </h3>
-                    <p className="text-sm text-slate-500 mb-4">
-                      เพิ่มความปลอดภัยให้กับบัญชีของคุณด้วยการยืนยันตัวตนสองขั้นตอน
-                    </p>
-                    <button className="px-6 py-3 bg-slate-200 text-slate-700 rounded-xl font-semibold hover:bg-slate-300 transition-colors">
-                      เปิดใช้งาน
-                    </button>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* Account Tab */}
+            {/* --- Account Tab --- */}
             {activeTab === "account" && (
               <div className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm">
                 <div className="flex items-center gap-3 mb-6">
@@ -190,31 +241,52 @@ const Settings = () => {
                     <h3 className="font-semibold text-slate-800 mb-4">ข้อมูลส่วนตัว</h3>
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">ชื่อ</label>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">ชื่อที่แสดง (Display Name)</label>
                         <input
                           type="text"
-                          defaultValue="John Doe"
+                          value={userData.name}
+                          onChange={(e) => setUserData({...userData, name: e.target.value})}
                           className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         />
                       </div>
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">อีเมล</label>
-                        <input
-                          type="email"
-                          defaultValue="john.doe@example.com"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
+                      {/* ถ้าอยากให้แก้ชื่อจริง-นามสกุลจริงด้วย */}
+                      <div className="grid grid-cols-2 gap-4">
+                         <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-2">ชื่อจริง</label>
+                            <input
+                              type="text"
+                              value={userData.firstName}
+                              onChange={(e) => setUserData({...userData, firstName: e.target.value})}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                         </div>
+                         <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-2">นามสกุล</label>
+                            <input
+                              type="text"
+                              value={userData.lastName}
+                              onChange={(e) => setUserData({...userData, lastName: e.target.value})}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                         </div>
                       </div>
+
                       <div>
                         <label className="block text-sm font-medium text-slate-700 mb-2">เบอร์โทรศัพท์</label>
                         <input
                           type="tel"
-                          defaultValue="+66 81-234-5678"
+                          value={userData.phone}
+                          onChange={(e) => setUserData({...userData, phone: e.target.value})}
                           className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         />
                       </div>
-                      <button className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors">
-                        บันทึกการเปลี่ยนแปลง
+                      <button 
+                        onClick={handleUpdateProfile}
+                        disabled={loading}
+                        className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors flex items-center gap-2 disabled:bg-indigo-400"
+                      >
+                        <Save size={18} />
+                        {loading ? "กำลังบันทึก..." : "บันทึกการเปลี่ยนแปลง"}
                       </button>
                     </div>
                   </div>
@@ -222,10 +294,15 @@ const Settings = () => {
                   <div className="p-6 bg-red-50 border border-red-200 rounded-xl">
                     <h3 className="font-semibold text-red-800 mb-2">โซนอันตราย</h3>
                     <p className="text-sm text-red-600 mb-4">
-                      การลบบัญชีจะไม่สามารถย้อนกลับได้ กรุณาคิดให้ดีก่อนดำเนินการ
+                      การลบบัญชีจะไม่สามารถย้อนกลับได้ ข้อมูลทั้งหมดจะถูกลบถาวร
                     </p>
-                    <button className="px-6 py-3 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 transition-colors">
-                      ลบบัญชี
+                    <button 
+                        onClick={handleDeleteAccount}
+                        disabled={loading}
+                        className="px-6 py-3 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 transition-colors flex items-center gap-2 disabled:bg-red-400"
+                    >
+                      <Trash2 size={18} />
+                      {loading ? "กำลังดำเนินการ..." : "ลบบัญชี"}
                     </button>
                   </div>
                 </div>
@@ -239,4 +316,3 @@ const Settings = () => {
 };
 
 export default Settings;
-

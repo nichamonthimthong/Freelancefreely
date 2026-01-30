@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { User, Mail, Lock, Phone, CreditCard, MapPin, Briefcase, CheckCircle, ArrowRight } from "lucide-react"
+import { User, Mail, Lock, Phone, CreditCard, MapPin, Briefcase, CheckCircle, ArrowRight ,ShieldCheck, X } from "lucide-react"
 import { Link } from "react-router-dom"
 import Input from "../../Components/Input"
 import { useNavigate } from "react-router-dom"
@@ -24,6 +24,112 @@ const SuccessModal = ({ isOpen, onClose }) => {
   )
 }
 
+const TermsModal = ({ isOpen, onAccept, onCancel }) => {
+  if (!isOpen) return null
+  return (
+    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 font-inherit">
+      <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm" onClick={onCancel} />
+      <div className="relative bg-white rounded-3xl shadow-2xl max-w-lg w-full flex flex-col max-h-[85vh] overflow-hidden">
+        
+        {/* Header */}
+        <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="text-indigo-600" size={24} />
+            <h3 className="text-xl font-bold text-slate-900">เงื่อนไขการใช้งาน</h3>
+          </div>
+          <button onClick={onCancel} className="text-slate-400 hover:text-slate-600 p-1">
+            <X size={24} />
+          </button>
+        </div>
+
+        {/* Body Content */}
+        <div className="p-6 overflow-y-auto text-slate-600 text-sm leading-relaxed space-y-5 custom-scrollbar">
+          <p className="text-slate-500 italic">โปรดอ่านและทำความเข้าใจเงื่อนไขก่อนใช้งาน หากท่านตกลงใช้งาน ถือว่าท่านยอมรับเงื่อนไขทั้งหมดนี้</p>
+
+          <div className="space-y-4">
+            <section>
+              <h4 className="font-bold text-slate-900">1. การยอมรับเงื่อนไข</h4>
+              <p>ผู้ใช้งานตกลงปฏิบัติตามเงื่อนไขการใช้งานและนโยบายที่เกี่ยวข้องทั้งหมด หากไม่ยอมรับ กรุณาหยุดใช้งานทันที</p>
+            </section>
+
+            <section>
+              <h4 className="font-bold text-slate-900">2. คุณสมบัติของผู้ใช้งาน</h4>
+              <ul className="list-disc ml-5 space-y-1">
+                <li>ต้องมีอายุไม่ต่ำกว่า 18 ปี</li>
+                <li>ข้อมูลต้องเป็นความจริง ถูกต้อง และเป็นปัจจุบัน</li>
+                <li>ต้องรับผิดชอบต่อการใช้งานบัญชีของตนเอง</li>
+              </ul>
+            </section>
+
+            <section>
+              <h4 className="font-bold text-slate-900">3. การใช้งานแพลตฟอร์ม</h4>
+              <p>ตกลงใช้งานเพื่อหางานหรือรับสมัครงานอย่างสุจริต ไม่โพสต์ข้อมูลเท็จ หลอกลวง สแปม หรือขัดต่อกฎหมาย</p>
+            </section>
+
+            <section>
+              <h4 className="font-bold text-slate-900">4. เนื้อหาและข้อมูล</h4>
+              <p>ผู้ใช้รับผิดชอบต่อข้อมูลที่ตนเผยแพร่ แพลตฟอร์มสงวนสิทธิ์ลบเนื้อหาที่ไม่เหมาะสมโดยไม่ต้องแจ้งล่วงหน้า</p>
+            </section>
+
+            <section>
+              <h4 className="font-bold text-slate-900">5. ความสัมพันธ์ระหว่างผู้ใช้งาน</h4>
+              <p>แพลตฟอร์มเป็นเพียงตัวกลาง ไม่รับประกันการได้งาน หรือคุณภาพของนายจ้าง/ลูกจ้าง</p>
+            </section>
+
+            <section className="p-4 bg-slate-50 rounded-2xl space-y-2">
+              <h4 className="font-bold text-indigo-600">6. ความเป็นส่วนตัว (PDPA)</h4>
+              <p>• <strong>ข้อมูลที่เก็บ:</strong> ชื่อ, อีเมล, เบอร์โทร, เลขบัตรประชาชน, ประวัติทำงาน และพอร์ตโฟลิโอ</p>
+              <p>• <strong>วัตถุประสงค์:</strong> เพื่อเชื่อมต่อผู้ใช้งาน และแจ้งเตือนข่าวสารจากระบบ</p>
+              <p>• <strong>สิทธิ์ของคุณ:</strong> เข้าถึง แก้ไข หรือลบข้อมูลได้ผ่านเมนู "ตั้งค่าบัญชี"</p>
+            </section>
+
+            <section>
+              <h4 className="font-bold text-slate-900">7. การระงับหรือยกเลิกบัญชี</h4>
+              <p>สงวนสิทธิ์ระงับบัญชีทันที หากพบพฤติกรรมฉ้อโกง หรือส่งผลเสียต่อความปลอดภัยส่วนรวม</p>
+            </section>
+
+            <section>
+              <h4 className="font-bold text-slate-900">8. การเปลี่ยนแปลงเงื่อนไข</h4>
+              <p>สงวนสิทธิ์ในการแก้ไขเงื่อนไข โดยจะแจ้งให้ทราบผ่านหน้าเว็บไซต์</p>
+            </section>
+
+            <section>
+              <h4 className="font-bold text-slate-900">9. ข้อจำกัดความรับผิด</h4>
+              <p>ไม่รับผิดชอบต่อความเสียหายใดๆ ที่เกิดจากการติดต่อกันระหว่างผู้ใช้งาน</p>
+            </section>
+
+            <section>
+              <h4 className="font-bold text-slate-900">10. การส่งมอบงานและลิขสิทธิ์</h4>
+              <p>เมื่อชำระเงินครบถ้วน ลิขสิทธิ์งานจะตกเป็นของผู้ว่าจ้าง เว้นแต่จะตกลงเป็นอย่างอื่น</p>
+            </section>
+
+            <section>
+              <h4 className="font-bold text-slate-900">11. ภาษีและการหัก ณ ที่จ่าย</h4>
+              <p>ฟรีแลนซ์มีหน้าที่รับผิดชอบภาษีด้วยตนเอง แพลตฟอร์มไม่ได้มีสถานะเป็นนายจ้าง</p>
+            </section>
+          </div>
+        </div>
+
+        {/* Footer Actions */}
+        <div className="p-6 border-t border-slate-100 flex gap-3">
+          <button 
+            onClick={onCancel} 
+            className="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-50 rounded-xl transition-all"
+          >
+            ยกเลิก
+          </button>
+          <button 
+            onClick={onAccept} 
+            className="flex-1 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 shadow-lg active:scale-95 transition-all"
+          >
+            ยอมรับและสมัครสมาชิก
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -41,6 +147,7 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("")
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
+  const [showTerms, setShowTerms] = useState(false)
   const [success, setSuccess] = useState(false)
 
   const handleChange = (e) => {
@@ -129,26 +236,24 @@ export default function RegisterPage() {
 
   const navigate = useNavigate()
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault()
-
     const v = validate()
-    if (Object.keys(v).length) {
-      setErrors(v)
-      return
-    }
+    if (Object.keys(v).length) return setErrors(v)
+    setShowTerms(true) // เปิด Modal เงื่อนไข
+  }
 
-    const payload = {
-      ...formData,
-      phone: formData.phone.replace(/-/g, ""),
-      idCard: formData.idCard.replace(/-/g, ""),
-    }
-
+  const handleFinalSubmit = async () => {
+    setShowTerms(false)
+    setLoading(true)
     try {
-      setLoading(true)
+      const payload = { ...formData, 
+        phone: formData.phone.replace(/-/g, ""), 
+        idCard: formData.idCard.replace(/-/g, "") 
+      }
       await api.post("/auth/register", payload)
       setSuccess(true)
-      setTimeout(() => navigate("/login"), 1500)
+      setTimeout(() => navigate("/login"), 2000)
     } catch (err) {
       alert(err.response?.data?.message || "สมัครไม่สำเร็จ")
     } finally {
@@ -197,7 +302,7 @@ export default function RegisterPage() {
 
           <Input as="textarea" label="ที่อยู่ปัจจุบัน" name="address" value={formData.address} onChange={handleChange} icon={MapPin} error={errors.address} />
 
-          {/* <div>
+          <div>
             <label className="block text-sm font-semibold mb-2">ประเภทผู้ใช้งาน</label>
 
             <div className="grid grid-cols-2 gap-4">
@@ -218,7 +323,7 @@ export default function RegisterPage() {
             </div>
 
             {errors.role && <p className="text-xs text-red-500 mt-1">{errors.role}</p>}
-          </div> */}
+          </div>
 
           <Input label="รหัสผ่าน" name="password" value={formData.password} onChange={handleChange} icon={Lock} passwordToggle error={errors.password} />
 
@@ -237,6 +342,7 @@ export default function RegisterPage() {
         </p>
       </div>
 
+      <TermsModal isOpen={showTerms} onCancel={() => setShowTerms(false)} onAccept={handleFinalSubmit} />
       <SuccessModal isOpen={success} onClose={() => setSuccess(false)} />
     </div>
   )

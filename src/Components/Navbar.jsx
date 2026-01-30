@@ -99,18 +99,23 @@ const Navbar = () => {
   }, [])
 
   return (
-    <nav className="flex-1 bg-slate-950 text-white sticky top-0 z-50 shadow-2xl backdrop-blur-md bg-opacity-90">
+    <nav className="bg-slate-950 text-white sticky top-0 z-50 shadow-2xl backdrop-blur-md bg-opacity-90">
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 cursor-pointer">
-            <div className="flex items-center gap-2 cursor-pointer">
-              <div className="bg-indigo-600 p-2 rounded-xl rotate-12">
-                <Briefcase size={20} />
-              </div>
-              <span className="text-2xl font-extrabold bg-clip-text text-transparent hidden bg-gradient-to-r from-indigo-400 to-cyan-400 md:block">freelancefreely</span>
+         <Link to="/" className="flex items-center gap-2 cursor-pointer group transition-all duration-300 active:scale-95">
+            <div className="flex items-center gap-3">
+              {/* ส่วนของ Icon: เพิ่มเอฟเฟกต์หมุนกลับและเงาฟุ้งเมื่อ Hover */}
+            <div className="bg-indigo-600 p-2 rounded-xl rotate-12 transition-all duration-300 group-hover:rotate-0 group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(79,70,229,0.5)]">
+              <Briefcase size={20} className="text-white" />
             </div>
-          </Link>
+
+              {/* ส่วนของ Text: เพิ่มความสว่างของ Gradient และขยับขวาเล็กน้อย */}
+            <span className="text-2xl font-extrabold bg-clip-text text-transparent hidden bg-gradient-to-r from-indigo-400 to-cyan-400 md:block transition-all duration-300 group-hover:from-indigo-300 group-hover:to-cyan-300 group-hover:translate-x-1">
+              freelancefreely
+            </span>
+            </div>
+        </Link>
 
           {/* Menu */}
           <div className="text-xs md:text-sm md:flex items-center space-x-8 "></div>
@@ -119,7 +124,10 @@ const Navbar = () => {
           <div className="md:flex items-center gap-2 relative">
             {!user ? (
               <>
-                <Link to="/" onClick={() => setOpenProfile(false)} className="text-gray-300 hover:text-indigo-400">
+                <Link to="/jobboard" onClick={() => setOpenProfile(false)} className={`relative px-5 py-2 rounded-lg text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2 select-none active:scale-95
+                  ${isJobboard ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/40 ring-2 ring-indigo-400 ring-offset-2 ring-offset-gray-900" : "bg-gray-800/50 text-gray-300 border border-gray-700 hover:border-indigo-500 hover:text-white hover:bg-gray-800 hover:-translate-y-0.5 shadow-sm"}`}>
+                  {/* จุดสถานะ: กะพริบเฉพาะตอนที่เลือก เพื่อดึงสายตา */}
+                <span className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${ isJobboard ? "bg-white animate-pulse shadow-[0_0_8px_rgba(255,255,255,0.8)]" : "bg-gray-500"}`}></span>
                   Jobboard
                 </Link>
                 <span className="h-6 border-1 border-gray-700" />
@@ -132,7 +140,10 @@ const Navbar = () => {
               </>
             ) : (
               <div ref={dropdownRef} className="relative flex gap-4 items-center">
-                <Link to="/jobboard" onClick={() => setOpenProfile(false)} className={`${isJobboard ? "text-indigo-400 font-semibold" : "text-gray-300 hover:text-indigo-400"}`}>
+                <Link to="/jobboard" onClick={() => setOpenProfile(false)} className={`relative px-5 py-2 rounded-lg text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2
+                  ${isJobboard ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/40 ring-2 ring-indigo-400 ring-offset-2 ring-offset-gray-900" : "bg-gray-800/50 text-gray-300 border border-gray-700 hover:border-indigo-500 hover:text-white hover:bg-gray-800 hover:-translate-y-0.5 shadow-sm"}`}>
+              {/* จุดไฟสถานะดวงเล็กๆ ด้านหน้าเพื่อให้ดูเหมือน Dashboard ที่กดได้ */}
+                <span className={`h-1.5 w-1.5 rounded-full ${isJobboard ? "bg-white animate-pulse" : "bg-gray-500"}`}></span>
                   Jobboard
                 </Link>
 

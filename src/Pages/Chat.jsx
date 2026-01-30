@@ -130,7 +130,7 @@ const Chat = () => {
 
   return (
     // ปรับ h-screen และ overflow-hidden เพื่อไม่ให้ scroll ทั้งหน้าจอ
-    <div className="flex h-screen md:h-[calc(100vh-4rem)] w-full bg-slate-50 font-['Prompt'] overflow-hidden">
+    <div className="flex h-[calc(100vh-4rem)] w-full bg-slate-50 font-['Prompt'] overflow-hidden">
       
       {/* --- Sidebar (Scroll แยก) --- */}
       <div className={`w-full md:w-80 lg:w-96 bg-white border-r border-gray-200 flex flex-col ${currentChatId ? "hidden md:flex" : "flex"}`}>

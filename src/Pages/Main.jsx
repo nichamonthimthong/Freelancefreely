@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Search, User, Filter, X,  } from "lucide-react"
+import { Search, User, Filter, X } from "lucide-react"
 import api from "../api/axios"
 import { FreelancerCard } from "../Components/Card"
 
@@ -64,14 +64,14 @@ const HeroSection = ({ searchTerm, onSearchChange, onSearch }) => (
       <p className="text-slate-300 text-lg mb-12 max-w-3xl mx-auto">ค้นหาฟรีแลนซ์ที่มีทักษะและประสบการณ์ตรงกับความต้องการของคุณ เลือกจากผู้เชี่ยวชาญมากมายที่พร้อมทำงาน</p>
 
       {/* Search Bar */}
-      <div className="bg-white p-3 rounded-full shadow-2xl shadow-indigo-900/50 max-w-3xl mx-auto flex items-center border-2 border-transparent focus-within:border-indigo-500 transition-all">
-        <div className="pl-5 text-slate-400">
-          <Search size={22} />
+      <div className="bg-white p-1.5 md:p-3 rounded-full shadow-2xl shadow-indigo-900/50 max-w-3xl mx-auto flex items-center border-2 border-transparent focus-within:border-indigo-500 transition-all">
+        <div className="pl-3 md:pl-5 text-slate-400 shrink-0">
+          <Search size={18} className="md:w-[22px]" />
         </div>
-        <input type="text" value={searchTerm} onChange={(e) => onSearchChange(e.target.value)} placeholder="ค้นหาฟรีแลนซ์, ทักษะ..." className="grow p-3 text-slate-800 focus:outline-none bg-transparent" />
-        <button onClick={onSearch} className="bg-indigo-600 text-white px-8 py-3 rounded-full">
+        <input type="text" value={searchTerm} onChange={(e) => onSearchChange(e.target.value)} placeholder="ค้นหาฟรีแลนซ์..." className="grow p-2 md:p-3 text-slate-800 focus:outline-none bg-transparent text-sm md:text-base w-full" />
+        <button onClick={onSearch} className="bg-indigo-600 text-white px-4 md:px-8 py-2 md:py-3 rounded-full text-sm md:text-base font-bold hover:bg-indigo-700 transition-colors shrink-0">
           ค้นหา
-        </button>{" "}
+        </button>
       </div>
 
       {/* Popular Skills */}
@@ -137,32 +137,24 @@ const Main = () => {
     setIsFilterApplied(false)
   }
 
-
   const handleApplyFilters = () => {
-  let filtered = [...freelancers]
-  filtered = filtered.filter((f) => f.isActive === true)
+    let filtered = [...freelancers]
+    filtered = filtered.filter((f) => f.isActive === true)
 
-  if (selectedCategories.length > 0) {
-    filtered = filtered.filter((f) =>
-      selectedCategories.includes(f.category)
-    )
+    if (selectedCategories.length > 0) {
+      filtered = filtered.filter((f) => selectedCategories.includes(f.category))
+    }
+
+    if (searchTerm.trim() !== "") {
+      const keyword = searchTerm.toLowerCase()
+
+      filtered = filtered.filter((f) => f.title?.toLowerCase().includes(keyword) || f.category?.toLowerCase().includes(keyword) || f.description?.toLowerCase().includes(keyword))
+    }
+
+    setFilteredFreelancers(filtered)
+    setIsFilterApplied(true)
+    setIsMobileFilterOpen(false)
   }
-
-  if (searchTerm.trim() !== "") {
-    const keyword = searchTerm.toLowerCase()
-
-    filtered = filtered.filter((f) =>
-      f.title?.toLowerCase().includes(keyword) ||
-      f.category?.toLowerCase().includes(keyword) ||
-      f.description?.toLowerCase().includes(keyword)
-    )
-  }
-
-  setFilteredFreelancers(filtered)
-  setIsFilterApplied(true)
-  setIsMobileFilterOpen(false)
-}
-
 
   return (
     <div className="flex flex-1 flex-col min-h-screen bg-slate-50 font-['Prompt',sans-serif]">
@@ -179,7 +171,7 @@ const Main = () => {
       <main className="flex flex-1 overflow-hidden max-w-7xl mx-2 sm:mx-20 md:32 lg:mx-32 px-4 sm:px-6 lg:px-4 py-14">
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Sidebar - Desktop */}
-          <aside className="lg:w-[300px] hidden lg:block shrink-0 lg:pr-4">
+          <aside className="xl:w-[300px] hidden lg:block shrink-0 lg:pr-4">
             <FilterSection selectedCategories={selectedCategories} onCategoryChange={handleCategoryChange} onClearFilters={handleClearFilters} onApplyFilters={handleApplyFilters} />
           </aside>
 

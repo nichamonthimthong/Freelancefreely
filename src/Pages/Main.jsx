@@ -75,14 +75,14 @@ const HeroSection = ({ searchTerm, onSearchChange, onSearch }) => (
       </div>
 
       {/* Popular Skills */}
-      <div className="mt-8 flex items-center gap-3 justify-center flex-wrap text-sm">
+      {/* <div className="mt-8 flex items-center gap-3 justify-center flex-wrap text-sm">
         <span className="text-slate-400 font-medium">ทักษะยอดนิยม:</span>
         {["React", "Node.js", "UI/UX", "Python", "AWS", "Figma"].map((skill) => (
           <span key={skill} className="px-4 py-1.5 rounded-full bg-slate-800 text-slate-300 hover:bg-indigo-500/20 hover:text-indigo-300 cursor-pointer transition-colors border border-slate-700 font-medium hover:border-indigo-500">
             {skill}
           </span>
         ))}
-      </div>
+      </div> */}
     </div>
   </div>
 )

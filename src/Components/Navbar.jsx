@@ -99,7 +99,7 @@ const Navbar = () => {
   }, [])
 
   return (
-    <nav className="bg-slate-950 text-white sticky top-0 z-50 shadow-2xl backdrop-blur-md bg-opacity-90">
+    <nav className="flex-1 bg-slate-950 text-white sticky top-0 z-50 shadow-2xl backdrop-blur-md bg-opacity-90">
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
           {/* Logo */}

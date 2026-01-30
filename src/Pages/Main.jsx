@@ -176,7 +176,7 @@ const Main = () => {
 
       <HeroSection searchTerm={searchTerm} onSearchChange={setSearchTerm} onSearch={handleApplyFilters} />
 
-      <main className="max-w-7xl mx-2 sm:mx-20 md:32 lg:mx-32 px-4 sm:px-6 lg:px-4 py-14">
+      <main className="flex flex-1 overflow-hidden max-w-7xl mx-2 sm:mx-20 md:32 lg:mx-32 px-4 sm:px-6 lg:px-4 py-14">
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Sidebar - Desktop */}
           <aside className="lg:w-[300px] hidden lg:block shrink-0 lg:pr-4">

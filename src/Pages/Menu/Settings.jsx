@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom"; // สำหรับ Redirect
+import { useNavigate } from "react-router-dom"; 
 import { Settings as SettingsIcon, Bell, Lock, User, Save, Trash2 } from "lucide-react";
-import axios from "axios"; // อย่าลืม npm install axios
 import BackButton from "../../Components/BackButton";
+import api from "../../api/axios";
+import Swal from "sweetalert2";
 
 const Settings = () => {
   const navigate = useNavigate();
@@ -14,8 +15,8 @@ const Settings = () => {
     name: "",
     email: "",
     phone: "",
-    firstName: "", // เพิ่มถ้ามีใน UI
-    lastName: ""   // เพิ่มถ้ามีใน UI
+    firstName: "", 
+    lastName: ""  
   });
 
   // State สำหรับเปลี่ยนรหัสผ่าน
@@ -48,7 +49,8 @@ const Settings = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/api/users/me", getAuthHeader());
+        const res = await api.get("/users/me", getAuthHeader()); 
+
         setUserData({
           name: res.data.name || "",
           email: res.data.email || "",
@@ -68,7 +70,7 @@ const Settings = () => {
     setLoading(true);
     try {
       // ส่งข้อมูลไป update
-      await axios.put("http://localhost:5000/api/users", userData, getAuthHeader());
+      await api.put("/users", userData, getAuthHeader());
       alert("บันทึกข้อมูลเรียบร้อยแล้ว");
     } catch (err) {
       console.error(err);
@@ -91,14 +93,10 @@ const Settings = () => {
 
     setLoading(true);
     try {
-      await axios.put(
-        "http://localhost:5000/api/users/change-password",
-        {
-          currentPassword: passwordData.currentPassword,
-          newPassword: passwordData.newPassword
-        },
-        getAuthHeader()
-      );
+      await api.put("/users/change-password", {
+        currentPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword
+      }, getAuthHeader());
       alert("เปลี่ยนรหัสผ่านสำเร็จ");
       setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
     } catch (err) {
@@ -109,26 +107,44 @@ const Settings = () => {
     }
   };
 
-  // 4. Handle Delete Account
   const handleDeleteAccount = async () => {
-    if (window.confirm("คุณแน่ใจหรือไม่ที่จะลบบัญชี? การกระทำนี้ไม่สามารถย้อนกลับได้")) {
-      setLoading(true);
-      try {
-        await axios.delete("http://localhost:5000/api/users", getAuthHeader());
-        
-        // Clear LocalStorage & Redirect
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        alert("บัญชีของคุณถูกลบเรียบร้อยแล้ว");
-        navigate("/login"); // หรือหน้าแรก
-      } catch (err) {
-        console.error(err);
-        alert("เกิดข้อผิดพลาดในการลบบัญชี");
-      } finally {
-        setLoading(false);
-      }
+    // 1. แสดง Pop-up ถามยืนยัน
+    const result = await Swal.fire({
+        title: 'คุณแน่ใจหรือไม่?',
+        text: "การกระทำนี้ไม่สามารถย้อนกลับได้ ข้อมูลทั้งหมดจะหายไป!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33', 
+        cancelButtonColor: '#3085d6', 
+        confirmButtonText: 'ใช่, ลบบัญชีเลย!',
+        cancelButtonText: 'ยกเลิก'
+    });
+    if (result.isConfirmed) {
+        setLoading(true);
+        try {
+            await api.delete("/users", getAuthHeader());
+            await Swal.fire(
+                'ลบเรียบร้อย!',
+                'บัญชีของคุณถูกลบออกจากระบบแล้ว',
+                'success'
+            );
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            localStorage.removeItem("profilePic");
+            navigate("/login"); 
+
+        } catch (err) {
+            console.error(err);
+            Swal.fire(
+                'เกิดข้อผิดพลาด!',
+                'ไม่สามารถลบบัญชีได้ กรุณาลองใหม่อีกครั้ง',
+                'error'
+            );
+        } finally {
+            setLoading(false);
+        }
     }
-  };
+};
 
   return (
     <div className="flex flex-1 min-h-screen bg-slate-50">

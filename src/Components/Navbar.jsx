@@ -18,70 +18,68 @@ const Navbar = () => {
 
   const [open, setOpen] = useState(false)
   const [notifications, setNotifications] = useState([])
-  const [totalUnreadChat, setTotalUnreadChat] = useState(0);
+  const [totalUnreadChat, setTotalUnreadChat] = useState(0)
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) return
 
     // สมมติเก็บแจ้งเตือนใน collection 'notifications'
     const q = query(
       collection(db, "notifications"),
       where("toUserId", "==", user.id), // ดึงเฉพาะของ user เรา
-      orderBy("createdAt", "desc")
-    );
+      orderBy("createdAt", "desc"),
+    )
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const notiData = snapshot.docs.map(doc => ({
+      const notiData = snapshot.docs.map((doc) => ({
         id: doc.id,
-        ...doc.data()
-      }));
-      setNotifications(notiData);
-    });
+        ...doc.data(),
+      }))
+      setNotifications(notiData)
+    })
 
-    return () => unsubscribe();
-  }, [user?.id]); // run ใหม่ถ้า user เปลี่ยน
+    return () => unsubscribe()
+  }, [user?.id]) // run ใหม่ถ้า user เปลี่ยน
 
   const unread = notifications.filter((n) => !n.isRead).length
 
   // เพิ่ม useEffect สำหรับดึงตัวเลขแชท
   useEffect(() => {
-    if (!user || !user.id) return;
+    if (!user || !user.id) return
 
     // query ห้องแชททั้งหมดที่เราอยู่
-    const q = query(
-        collection(db, "chats"), 
-        where("participants", "array-contains", user.id)
-    );
+    const q = query(collection(db, "chats"), where("participants", "array-contains", user.id))
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      let total = 0;
-      snapshot.docs.forEach(doc => {
-        const data = doc.data();
+      let total = 0
+      snapshot.docs.forEach((doc) => {
+        const data = doc.data()
         // ดึงเลข unread ของเราออกมาบวก
         if (data.unreadCounts && data.unreadCounts[user.id]) {
-            total += data.unreadCounts[user.id];
+          total += data.unreadCounts[user.id]
         }
-      });
-      setTotalUnreadChat(total);
-    });
+      })
+      setTotalUnreadChat(total)
+    })
 
-    return () => unsubscribe();
-  }, [user?.id]);
+    return () => unsubscribe()
+  }, [user?.id])
 
   useEffect(() => {
-  const syncProfilePic = () => {
-    const pic = localStorage.getItem("profilePic")
-    setProfilePic(pic ? JSON.parse(pic) : "")
-  }
+    const syncProfilePic = () => {
+      const pic = localStorage.getItem("profilePic")
+      setProfilePic(pic ? JSON.parse(pic) : "")
+    }
 
-  window.addEventListener("storage", syncProfilePic)
-  syncProfilePic()
+    window.addEventListener("storage", syncProfilePic)
+    syncProfilePic()
 
-  return () => window.removeEventListener("storage", syncProfilePic)
-}, [])
+    return () => window.removeEventListener("storage", syncProfilePic)
+  }, [])
 
   const handleLogout = () => {
     setOpenProfile(false)
+    localStorage.removeItem("profilePic")
     localStorage.removeItem("user")
     localStorage.removeItem("token")
     navigate("/login")
@@ -103,32 +101,31 @@ const Navbar = () => {
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
           {/* Logo */}
-         <Link to="/" className="flex items-center gap-2 cursor-pointer group transition-all duration-300 active:scale-95">
+          <Link to="/" className="flex items-center gap-2 cursor-pointer group transition-all duration-300 active:scale-95">
             <div className="flex items-center gap-3">
               {/* ส่วนของ Icon: เพิ่มเอฟเฟกต์หมุนกลับและเงาฟุ้งเมื่อ Hover */}
-            <div className="bg-indigo-600 p-2 rounded-xl rotate-12 transition-all duration-300 group-hover:rotate-0 group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(79,70,229,0.5)]">
-              <Briefcase size={20} className="text-white" />
-            </div>
+              <div className="bg-indigo-600 p-2 rounded-xl rotate-12 transition-all duration-300 group-hover:rotate-0 group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(79,70,229,0.5)]">
+                <Briefcase size={20} className="text-white" />
+              </div>
 
               {/* ส่วนของ Text: เพิ่มความสว่างของ Gradient และขยับขวาเล็กน้อย */}
-            <span className="text-2xl font-extrabold bg-clip-text text-transparent hidden bg-gradient-to-r from-indigo-400 to-cyan-400 md:block transition-all duration-300 group-hover:from-indigo-300 group-hover:to-cyan-300 group-hover:translate-x-1">
-              freelancefreely
-            </span>
+              <span className="text-2xl font-extrabold bg-clip-text text-transparent hidden bg-gradient-to-r from-indigo-400 to-cyan-400 md:block transition-all duration-300 group-hover:from-indigo-300 group-hover:to-cyan-300 group-hover:translate-x-1">freelancefreely</span>
             </div>
-        </Link>
+          </Link>
 
           {/* Menu */}
           <div className="text-xs md:text-sm md:flex items-center space-x-8 "></div>
 
           {/* Right */}
-          <div className="md:flex items-center gap-2 relative">
+          <div className="flex items-center gap-2 relative">
             {!user ? (
               <>
-                <Link to="/jobboard" onClick={() => setOpenProfile(false)} className={`relative px-5 py-2 rounded-lg text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2 select-none active:scale-95
+                <Link to="/jobboard" onClick={() => setOpenProfile(false)} className={`relative px-5 py-2 rounded-lg text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2
                   ${isJobboard ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/40 ring-2 ring-indigo-400 ring-offset-2 ring-offset-gray-900" : "bg-gray-800/50 text-gray-300 border border-gray-700 hover:border-indigo-500 hover:text-white hover:bg-gray-800 hover:-translate-y-0.5 shadow-sm"}`}>
-                  {/* จุดสถานะ: กะพริบเฉพาะตอนที่เลือก เพื่อดึงสายตา */}
-                <span className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${ isJobboard ? "bg-white animate-pulse shadow-[0_0_8px_rgba(255,255,255,0.8)]" : "bg-gray-500"}`}></span>
-                  Jobboard
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor" className={`w-3.5 h-3.5 ${isJobboard ? "text-white animate-pulse" : "text-gray-500"}`}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                  </svg>
+                    Jobboard
                 </Link>
                 <span className="h-6 border-1 border-gray-700" />
                 <Link to="/login" className="text-xs md:text-sm bg-indigo-600 px-5 py-2 mr-0 rounded-full md:py-0 md:px-0  md:bg-transparent text-gray-300 hover:text-indigo-400 ">
@@ -140,10 +137,15 @@ const Navbar = () => {
               </>
             ) : (
               <div ref={dropdownRef} className="relative flex gap-4 items-center">
-                <Link to="/jobboard" onClick={() => setOpenProfile(false)} className={`relative px-5 py-2 rounded-lg text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2
-                  ${isJobboard ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/40 ring-2 ring-indigo-400 ring-offset-2 ring-offset-gray-900" : "bg-gray-800/50 text-gray-300 border border-gray-700 hover:border-indigo-500 hover:text-white hover:bg-gray-800 hover:-translate-y-0.5 shadow-sm"}`}>
-              {/* จุดไฟสถานะดวงเล็กๆ ด้านหน้าเพื่อให้ดูเหมือน Dashboard ที่กดได้ */}
-                <span className={`h-1.5 w-1.5 rounded-full ${isJobboard ? "bg-white animate-pulse" : "bg-gray-500"}`}></span>
+                <Link
+                  to="/jobboard"
+                  onClick={() => setOpenProfile(false)}
+                  className={`relative px-5 py-2 rounded-lg text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2
+                  ${isJobboard ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/40 ring-2 ring-indigo-400 ring-offset-2 ring-offset-gray-900" : "bg-gray-800/50 text-gray-300 border border-gray-700 hover:border-indigo-500 hover:text-white hover:bg-gray-800 hover:-translate-y-0.5 shadow-sm"}`}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor" className={`w-3.5 h-3.5 ${isJobboard ? "text-white animate-pulse" : "text-gray-500"}`}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                  </svg>
                   Jobboard
                 </Link>
 
@@ -152,11 +154,7 @@ const Navbar = () => {
                 <Link to="/chat" className="relative text-gray-300 hover:text-indigo-400">
                   <MessageCircleMore size={20} />
                   {/* แสดงจุดแดงแจ้งเตือน */}
-                  {totalUnreadChat > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-slate-950">
-                      {totalUnreadChat > 99 ? '99+' : totalUnreadChat}
-                    </span>
-                  )}
+                  {totalUnreadChat > 0 && <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-slate-950">{totalUnreadChat > 99 ? "99+" : totalUnreadChat}</span>}
                 </Link>
                 <button onClick={() => setOpen(!open)} className="relative">
                   <Bell />
@@ -167,7 +165,6 @@ const Navbar = () => {
                     notifications={notifications}
                     onClose={() => {
                       setOpen(false)
-                      
                     }}
                   />
                 )}

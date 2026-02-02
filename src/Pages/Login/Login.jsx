@@ -64,7 +64,7 @@ const LoginPage = () => {
   }
 
   return (
-    <div  className="flex flex-1 bg-[#0F172A] pb-12">
+    <div  className="flex flex-1 bg-[#0F172A] pb-12 p-4">
       <div className="w-full max-w-md mt-12 mx-auto bg-white rounded-3xl shadow-2xl shadow-black/20 overflow-hidden border border-slate-100">
       {/* Header */}
       <div className="px-8 pt-8 pb-6  text-center">

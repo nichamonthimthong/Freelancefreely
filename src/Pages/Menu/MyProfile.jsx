@@ -27,6 +27,7 @@ const Profile = () => {
   const [resumeFile, setResumeFile] = useState(null)
 
   const [editData, setEditData] = useState(null)
+  const [userRole, setUserRole] = useState(localStorage.getItem("user") ? JSON.parse(localStorage.getItem("user")).role : "")
 
   const stats = [
     { label: "งานที่สมัคร", value: myJobs?.length || "-", icon: Briefcase },
@@ -373,8 +374,8 @@ const Profile = () => {
               className="h-[700px] overflow-y-auto"
               overflow={true}
               tab={[
-                { label: "โปรไฟล์", key: "freelanceprofile" },
                 { label: "งาน", key: "myjob" },
+                ...(userRole !== "employer" ? [{ label: "โปรไฟล์", key: "freelanceprofile" }] : []),
                 { label: "รีวิว", key: "review" },
                 // { label: "รายการโปรด", key: "fav" },
               ]}
@@ -391,7 +392,7 @@ const Profile = () => {
                             <p>โปรไฟล์ </p>
                           </div>
                           <button onClick={() => setIsPostModalOpen(true)} className="w-32 sm:w-32 md:w-36 justify-center flex items-center bg-indigo-600 text-white hover:bg-indigo-800 px-4 py-2.5 rounded-xl font-medium transition-colors shadow-sm">
-                            เพิ่มโปรไฟล์
+                            เพิ่มงานของฉัน
                           </button>
                         </div>
                         <div className="flex-1 my-20">

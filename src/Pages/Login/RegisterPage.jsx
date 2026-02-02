@@ -1,10 +1,12 @@
 import { useState } from "react"
-import { User, Mail, Lock, Phone, CreditCard, MapPin, Briefcase, CheckCircle, ArrowRight ,ShieldCheck, X } from "lucide-react"
-import { Link } from "react-router-dom"
-import Input from "../../Components/Input"
-import { useNavigate } from "react-router-dom"
-import api from "../../api/axios"
+import { User, Mail, Lock, Phone, CreditCard, MapPin, ShieldCheck, CheckCircle, ArrowRight, X ,Tag } from "lucide-react"
+import { Link, useNavigate } from "react-router-dom"
+import Input from "../../Components/Input" // ตรวจสอบ path ให้ถูกต้อง
+import api from "../../api/axios" // ตรวจสอบ path ให้ถูกต้อง
+import Swal from "sweetalert2"
 
+
+// --- ส่วนประกอบ Modal แสดงผลเมื่อสมัครสำเร็จ ---
 const SuccessModal = ({ isOpen, onClose }) => {
   if (!isOpen) return null
   return (
@@ -24,6 +26,7 @@ const SuccessModal = ({ isOpen, onClose }) => {
   )
 }
 
+// --- ส่วนประกอบ Modal เงื่อนไขการใช้งาน ---
 const TermsModal = ({ isOpen, onAccept, onCancel }) => {
   if (!isOpen) return null
   return (
@@ -51,77 +54,27 @@ const TermsModal = ({ isOpen, onAccept, onCancel }) => {
               <h4 className="font-bold text-slate-900">1. การยอมรับเงื่อนไข</h4>
               <p>ผู้ใช้งานตกลงปฏิบัติตามเงื่อนไขการใช้งานและนโยบายที่เกี่ยวข้องทั้งหมด หากไม่ยอมรับ กรุณาหยุดใช้งานทันที</p>
             </section>
-
             <section>
               <h4 className="font-bold text-slate-900">2. คุณสมบัติของผู้ใช้งาน</h4>
               <ul className="list-disc ml-5 space-y-1">
                 <li>ต้องมีอายุไม่ต่ำกว่า 18 ปี</li>
                 <li>ข้อมูลต้องเป็นความจริง ถูกต้อง และเป็นปัจจุบัน</li>
-                <li>ต้องรับผิดชอบต่อการใช้งานบัญชีของตนเอง</li>
               </ul>
             </section>
-
+            {/* (สามารถเพิ่มเงื่อนไขข้ออื่นๆ ตามต้องการ) */}
             <section>
-              <h4 className="font-bold text-slate-900">3. การใช้งานแพลตฟอร์ม</h4>
-              <p>ตกลงใช้งานเพื่อหางานหรือรับสมัครงานอย่างสุจริต ไม่โพสต์ข้อมูลเท็จ หลอกลวง สแปม หรือขัดต่อกฎหมาย</p>
-            </section>
-
-            <section>
-              <h4 className="font-bold text-slate-900">4. เนื้อหาและข้อมูล</h4>
-              <p>ผู้ใช้รับผิดชอบต่อข้อมูลที่ตนเผยแพร่ แพลตฟอร์มสงวนสิทธิ์ลบเนื้อหาที่ไม่เหมาะสมโดยไม่ต้องแจ้งล่วงหน้า</p>
-            </section>
-
-            <section>
-              <h4 className="font-bold text-slate-900">5. ความสัมพันธ์ระหว่างผู้ใช้งาน</h4>
-              <p>แพลตฟอร์มเป็นเพียงตัวกลาง ไม่รับประกันการได้งาน หรือคุณภาพของนายจ้าง/ลูกจ้าง</p>
-            </section>
-
-            <section className="p-4 bg-slate-50 rounded-2xl space-y-2">
-              <h4 className="font-bold text-indigo-600">6. ความเป็นส่วนตัว (PDPA)</h4>
-              <p>• <strong>ข้อมูลที่เก็บ:</strong> ชื่อ, อีเมล, เบอร์โทร, เลขบัตรประชาชน, ประวัติทำงาน และพอร์ตโฟลิโอ</p>
-              <p>• <strong>วัตถุประสงค์:</strong> เพื่อเชื่อมต่อผู้ใช้งาน และแจ้งเตือนข่าวสารจากระบบ</p>
-              <p>• <strong>สิทธิ์ของคุณ:</strong> เข้าถึง แก้ไข หรือลบข้อมูลได้ผ่านเมนู "ตั้งค่าบัญชี"</p>
-            </section>
-
-            <section>
-              <h4 className="font-bold text-slate-900">7. การระงับหรือยกเลิกบัญชี</h4>
-              <p>สงวนสิทธิ์ระงับบัญชีทันที หากพบพฤติกรรมฉ้อโกง หรือส่งผลเสียต่อความปลอดภัยส่วนรวม</p>
-            </section>
-
-            <section>
-              <h4 className="font-bold text-slate-900">8. การเปลี่ยนแปลงเงื่อนไข</h4>
-              <p>สงวนสิทธิ์ในการแก้ไขเงื่อนไข โดยจะแจ้งให้ทราบผ่านหน้าเว็บไซต์</p>
-            </section>
-
-            <section>
-              <h4 className="font-bold text-slate-900">9. ข้อจำกัดความรับผิด</h4>
-              <p>ไม่รับผิดชอบต่อความเสียหายใดๆ ที่เกิดจากการติดต่อกันระหว่างผู้ใช้งาน</p>
-            </section>
-
-            <section>
-              <h4 className="font-bold text-slate-900">10. การส่งมอบงานและลิขสิทธิ์</h4>
-              <p>เมื่อชำระเงินครบถ้วน ลิขสิทธิ์งานจะตกเป็นของผู้ว่าจ้าง เว้นแต่จะตกลงเป็นอย่างอื่น</p>
-            </section>
-
-            <section>
-              <h4 className="font-bold text-slate-900">11. ภาษีและการหัก ณ ที่จ่าย</h4>
-              <p>ฟรีแลนซ์มีหน้าที่รับผิดชอบภาษีด้วยตนเอง แพลตฟอร์มไม่ได้มีสถานะเป็นนายจ้าง</p>
+               <h4 className="font-bold text-indigo-600">นโยบายข้อมูลส่วนบุคคล (PDPA)</h4>
+               <p>เราเก็บรักษาข้อมูลของท่านไว้เป็นความลับและใช้เพื่อวัตถุประสงค์ในการให้บริการเท่านั้น</p>
             </section>
           </div>
         </div>
 
         {/* Footer Actions */}
         <div className="p-6 border-t border-slate-100 flex gap-3">
-          <button 
-            onClick={onCancel} 
-            className="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-50 rounded-xl transition-all"
-          >
+          <button onClick={onCancel} className="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-50 rounded-xl transition-all">
             ยกเลิก
           </button>
-          <button 
-            onClick={onAccept} 
-            className="flex-1 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 shadow-lg active:scale-95 transition-all"
-          >
+          <button onClick={onAccept} className="flex-1 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 shadow-lg active:scale-95 transition-all">
             ยอมรับและสมัครสมาชิก
           </button>
         </div>
@@ -130,12 +83,15 @@ const TermsModal = ({ isOpen, onAccept, onCancel }) => {
   )
 }
 
-
+// --- Component หลัก ---
 export default function RegisterPage() {
+  const navigate = useNavigate() // ประกาศแค่ครั้งเดียวตรงนี้
+
   const [formData, setFormData] = useState({
     prefix: "",
     firstName: "",
     lastName: "",
+    name: "",
     birthDate: "",
     email: "",
     phone: "",
@@ -150,27 +106,24 @@ export default function RegisterPage() {
   const [showTerms, setShowTerms] = useState(false)
   const [success, setSuccess] = useState(false)
 
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData((p) => ({ ...p, [name]: value }))
-    if (errors[name]) setErrors((p) => ({ ...p, [name]: "" }))
-    if (name === "birthDate") {
-      if (!isAge18Plus(value)) {
-        setErrors((prev) => ({ ...prev, birthDate: "ต้องมีอายุอย่างน้อย 18 ปี" }))
-      } else {
-        setErrors((prev) => ({ ...prev, birthDate: "" }))
-      }
+  // --- ฟังก์ชันช่วยเหลือสำหรับการตรวจสอบ (Validation Helpers) ---
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  }
+
+  function isValidThaiID(id) {
+    if (!/^\d{13}$/.test(id)) return false
+    let sum = 0
+    for (let i = 0; i < 12; i++) {
+      sum += parseInt(id[i]) * (13 - i)
     }
-    if (name === "password") {
-      if (!isStrongPassword(value)) {
-        setErrors((prev) => ({
-          ...prev,
-          password: "ต้องมี A-z และตัวเลข อย่างน้อย 6 ตัว",
-        }))
-      } else {
-        setErrors((prev) => ({ ...prev, password: "" }))
-      }
-    }
+    const check = (11 - (sum % 11)) % 10
+    return check === parseInt(id[12])
+  }
+
+  function isStrongPassword(password) {
+    // อย่างน้อย 6 ตัว, มีตัวเล็ก, ตัวใหญ่, ตัวเลข
+    return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}$/.test(password)
   }
 
   function isAge18Plus(birthDate) {
@@ -179,33 +132,29 @@ export default function RegisterPage() {
     const birth = new Date(birthDate)
     let age = today.getFullYear() - birth.getFullYear()
     const m = today.getMonth() - birth.getMonth()
-
     if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
       age--
     }
     return age >= 18
   }
-  function isStrongPassword(password) {
-    return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}$/.test(password)
-  }
 
-  const validate = () => {
-    const e = {}
-    if (!formData.prefix) e.prefix = "เลือกคำนำหน้า"
-    if (!formData.firstName) e.firstName = "กรอกชื่อ"
-    if (!formData.lastName) e.lastName = "กรอกนามสกุล"
-    if (!formData.birthDate) e.birthDate = "เลือกวันเกิด"
-    else if (!isAge18Plus(formData.birthDate)) e.birthDate = "ต้องมีอายุอย่างน้อย 18 ปี"
-    if (!formData.email) e.email = "กรอกอีเมล"
-    if (!formData.phone) e.phone = "กรอกเบอร์โทร"
-    if (!formData.idCard) e.idCard = "กรอกเลขบัตรประชาชน"
-    if (!formData.address) e.address = "กรอกที่อยู่"
-    if (!formData.role) e.role = "เลือกประเภทผู้ใช้งาน"
-    if (!formData.password) e.password = "กรอกรหัสผ่าน"
-    else if (!isStrongPassword(formData.password)) e.password = "รหัสผ่านต้องมีพิมพ์ใหญ่ พิมพ์เล็ก และตัวเลข อย่างน้อย 6 ตัว"
+  // --- Handlers ---
+  const handleChange = (e) => {
+    const { name, value } = e.target
+    setFormData((p) => ({ ...p, [name]: value }))
+    
+    // ลบ Error ทันทีที่ผู้ใช้เริ่มพิมพ์แก้ไข
+    if (errors[name]) setErrors((p) => ({ ...p, [name]: "" }))
 
-    if (formData.password !== confirmPassword) e.confirmPassword = "รหัสผ่านไม่ตรงกัน"
-    return e
+    // Real-time Validation บางตัว
+    if (name === "birthDate") {
+      if (!isAge18Plus(value)) setErrors((prev) => ({ ...prev, birthDate: "ต้องมีอายุอย่างน้อย 18 ปี" }))
+      else setErrors((prev) => ({ ...prev, birthDate: "" }))
+    }
+    if (name === "password") {
+      if (!isStrongPassword(value)) setErrors((prev) => ({ ...prev, password: "ต้องมีพิมพ์ใหญ่ พิมพ์เล็ก และตัวเลข อย่างน้อย 6 ตัว" }))
+      else setErrors((prev) => ({ ...prev, password: "" }))
+    }
   }
 
   const formatIdCard = (value) => {
@@ -227,35 +176,95 @@ export default function RegisterPage() {
   const handleIdCardChange = (e) => {
     const formatted = formatIdCard(e.target.value)
     setFormData((p) => ({ ...p, idCard: formatted }))
+    if (errors.idCard) setErrors((p) => ({ ...p, idCard: "" }))
   }
 
   const handlePhoneChange = (e) => {
     const formatted = formatPhone(e.target.value)
     setFormData((p) => ({ ...p, phone: formatted }))
+    if (errors.phone) setErrors((p) => ({ ...p, phone: "" }))
   }
 
-  const navigate = useNavigate()
+  // --- ฟังก์ชันตรวจสอบทั้งหมด (Validate) ---
+  const validate = () => {
+    const e = {}
+    if (!formData.prefix) e.prefix = "เลือกคำนำหน้า"
+    if (!formData.firstName) e.firstName = "กรอกชื่อ"
+    if (!formData.lastName) e.lastName = "กรอกนามสกุล"
+    if (!formData.displayName) e.name = "กรอกชื่อโปรไฟล์"
+    
+    if (!formData.birthDate) e.birthDate = "เลือกวันเกิด"
+    else if (!isAge18Plus(formData.birthDate)) e.birthDate = "ต้องมีอายุอย่างน้อย 18 ปี"
+    
+    if (!formData.email) e.email = "กรอกอีเมล"
+    else if (!isValidEmail(formData.email)) e.email = "รูปแบบอีเมลไม่ถูกต้อง"
 
+    if (!formData.phone) e.phone = "กรอกเบอร์โทร"
+    
+    if (!formData.idCard) {
+      e.idCard = "กรอกเลขบัตรประชาชน"
+    } else {
+      const cleanID = formData.idCard.replace(/-/g, "") // ลบขีดก่อนเช็ค
+      if (!isValidThaiID(cleanID)) e.idCard = "เลขบัตรประชาชนไม่ถูกต้อง"
+    }
+
+    if (!formData.address) e.address = "กรอกที่อยู่"
+    if (!formData.role) e.role = "เลือกประเภทผู้ใช้งาน"
+    
+    if (!formData.password) e.password = "กรอกรหัสผ่าน"
+    else if (!isStrongPassword(formData.password)) e.password = "รหัสผ่านต้องมีพิมพ์ใหญ่ พิมพ์เล็ก และตัวเลข อย่างน้อย 6 ตัว"
+
+    if (formData.password !== confirmPassword) e.confirmPassword = "รหัสผ่านไม่ตรงกัน"
+    return e
+  }
+
+  // --- กดปุ่มสมัคร (ตรวจสอบ -> Alert -> Modal) ---
   const handleSubmit = (e) => {
     e.preventDefault()
+    
+    // 1. ตรวจสอบข้อมูล
     const v = validate()
-    if (Object.keys(v).length) return setErrors(v)
-    setShowTerms(true) // เปิด Modal เงื่อนไข
+
+    // 2. ถ้ามี Error (ข้อมูลไม่ครบ/ไม่ถูก)
+    if (Object.keys(v).length > 0) {
+      setErrors(v) // แสดงตัวหนังสือสีแดง
+      
+      // แสดง Popup แจ้งเตือน
+      Swal.fire({
+        icon: 'warning',
+        title: 'ข้อมูลไม่ถูกต้อง',
+        text: 'กรุณากรอกข้อมูลให้ครบถ้วนและถูกต้องตามเงื่อนไข (ตัวหนังสือสีแดง)',
+        confirmButtonText: 'ตกลง'
+      })
+      
+      return // หยุดการทำงานทันที (ไม่เปิดเงื่อนไข)
+    }
+
+    // 3. ถ้าข้อมูลถูกต้องหมด ให้เปิด Modal เงื่อนไข
+    setShowTerms(true) 
   }
 
+  // --- กดปุ่มยอมรับเงื่อนไข (ส่งข้อมูลไป Server) ---
   const handleFinalSubmit = async () => {
     setShowTerms(false)
     setLoading(true)
     try {
+      // เตรียมข้อมูล (ลบขีดออกจากเบอร์และบัตรประชาชน)
       const payload = { ...formData, 
         phone: formData.phone.replace(/-/g, ""), 
         idCard: formData.idCard.replace(/-/g, "") 
       }
+      
       await api.post("/auth/register", payload)
       setSuccess(true)
       setTimeout(() => navigate("/login"), 2000)
     } catch (err) {
-      alert(err.response?.data?.message || "สมัครไม่สำเร็จ")
+      Swal.fire({ 
+        icon: 'error',
+        title: 'สมัครไม่สำเร็จ',
+        text: err.response?.data?.message || "กรุณาลองใหม่อีกครั้ง",
+        confirmButtonText: 'ตกลง'
+      })
     } finally {
       setLoading(false)
     }
@@ -272,14 +281,7 @@ export default function RegisterPage() {
         <p className="text-center text-slate-500 mb-8">กรอกข้อมูลเพื่อเริ่มต้นใช้งาน</p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          <Input
-            as="select"
-            label="คำนำหน้า"
-            name="prefix"
-            value={formData.prefix}
-            onChange={handleChange}
-            error={errors.prefix}
-            className="max-w-[120px]"
+          <Input as="select" label="คำนำหน้า" name="prefix" value={formData.prefix} onChange={handleChange} error={errors.prefix} className="max-w-[120px]"
             options={[
               { value: "นาย", label: "นาย" },
               { value: "นาง", label: "นาง" },
@@ -291,6 +293,7 @@ export default function RegisterPage() {
             <Input label="ชื่อ" name="firstName" value={formData.firstName} onChange={handleChange} icon={User} error={errors.firstName} />
             <Input label="นามสกุล" name="lastName" value={formData.lastName} onChange={handleChange} icon={User} error={errors.lastName} />
           </div>
+          <Input label="ชื่อผู้ใช้" name="displayName" value={formData.displayName} onChange={handleChange} icon={Tag} error={errors.displayName} placeholder="เช่น ชื่อเล่น หรือ นามแฝง"/>
 
           <Input label="วันเกิด" type="date" name="birthDate" value={formData.birthDate} onChange={handleChange} max={maxDateStr} error={errors.birthDate} />
 
@@ -304,7 +307,6 @@ export default function RegisterPage() {
 
           <div>
             <label className="block text-sm font-semibold mb-2">ประเภทผู้ใช้งาน</label>
-
             <div className="grid grid-cols-2 gap-4">
               {[
                 { value: "employer", label: "ผู้ว่าจ้าง" },
@@ -314,29 +316,28 @@ export default function RegisterPage() {
                   key={o.value}
                   type="button"
                   onClick={() => setFormData((p) => ({ ...p, role: o.value }))}
-                  className={`p-4 rounded-xl border text-sm font-semibold
-          ${formData.role === o.value ? "border-indigo-600 bg-indigo-50 text-indigo-600" : "border-slate-200 hover:border-indigo-400"}`}
+                  className={`p-4 rounded-xl border text-sm font-semibold transition-all
+                  ${formData.role === o.value ? "border-indigo-600 bg-indigo-50 text-indigo-600 shadow-sm" : "border-slate-200 hover:border-indigo-400"}`}
                 >
                   {o.label}
                 </button>
               ))}
             </div>
-
             {errors.role && <p className="text-xs text-red-500 mt-1">{errors.role}</p>}
           </div>
 
-          <Input label="รหัสผ่าน" name="password" value={formData.password} onChange={handleChange} icon={Lock} passwordToggle error={errors.password} />
+          <Input label="รหัสผ่าน" name="password" value={formData.password} onChange={handleChange}  passwordToggle error={errors.password} />
 
-          <Input label="ยืนยันรหัสผ่าน" name="confirmPassword" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} icon={Lock} passwordToggle error={errors.confirmPassword} />
+          <Input label="ยืนยันรหัสผ่าน" name="confirmPassword" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}  passwordToggle error={errors.confirmPassword} />
 
-          <button type="submit" disabled={loading} className="w-full mt-6 py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-70">
+          <button type="submit" disabled={loading} className="w-full mt-6 py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-70 shadow-lg shadow-indigo-200 transition-all active:scale-[0.98]">
             {loading ? "กำลังสมัคร..." : "สมัครสมาชิก"}
           </button>
         </form>
 
         <p className="text-center text-sm text-slate-500 mt-6">
           มีบัญชีแล้ว?{" "}
-          <Link to="/login" className="font-bold text-indigo-600">
+          <Link to="/login" className="font-bold text-indigo-600 hover:underline">
             เข้าสู่ระบบ
           </Link>
         </p>

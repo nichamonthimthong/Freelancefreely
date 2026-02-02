@@ -12,10 +12,10 @@ const HeroSection = ({ searchKeyword, setSearchKeyword, selectedType, setSelecte
     </div>
     <div className="relative max-w-7xl mx-2 sm:mx-16 px-4 sm:px-6 lg:px-24 py-16">
       <h1 className="text-2xl sm:text-3xl md:text-5xl font-extrabold mb-3">ค้นหาประกาศงาน</h1>
-      <p className="text-slate-300 mb-8 text-xs sm:text-sm md:text-base">รวมงานฟรีแลนซ์ งานประจำ พาร์ทไทม์ และ Internship สำหรับสาย Tech</p>
+      <p className="text-slate-300 mb-8 text-xs sm:text-sm md:text-base">ผู้ว่าจ้างโพสต์งานเพื่อหาคนที่ใช่ ฟรีแลนซ์เลือกงานที่สนใจ</p>
       <div className="bg-gradient-to-r from-indigo-600 to-cyan-500 p-[2px] rounded-3xl shadow-2xl ">
         <div className="bg-transparent rounded-3xl flex flex-col md:flex-row gap-3 p-3">
-          <input value={searchKeyword} onChange={(e) => setSearchKeyword(e.target.value)} className="w-full md:flex-[3] bg-white rounded-full px-4 py-3 text-gray-800 focus:outline-none" placeholder="ค้นหางาน..." />
+          {/* <input value={searchKeyword} onChange={(e) => setSearchKeyword(e.target.value)} className="w-full md:flex-[3] bg-white rounded-full px-4 py-3 text-gray-800 focus:outline-none" placeholder="ค้นหางาน..." /> */}
           <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="w-full md:flex-[1] bg-white rounded-full px-4 py-3 text-gray-800 focus:outline-none">
             <option value="">ลักษณะการจ้าง</option>
             <option value="freelance">ฟรีแลนซ์</option>
@@ -30,6 +30,28 @@ const HeroSection = ({ searchKeyword, setSearchKeyword, selectedType, setSelecte
             <option value="Mobile Developer">Mobile Developer</option>
             <option value="DevOps & Cloud">DevOps & Cloud</option>
             <option value="UI/UX Designer">UI/UX Designer</option>
+            <option value="UI/UX DesignerMobile Application Developer">Mobile Application Developer</option>
+            <option value="Software Developer / Software Engineer">Software Developer / Software Engineer</option>
+            <option value="Game Developer">Game Developer</option>
+            <option value="Data Developer / Data Engineer">Data Developer / Data Engineer</option>
+            <option value="AI / Machine Learning Developer">AI / Machine Learning Developer</option>
+            <option value="DevOps Engineer">DevOps Engineer</option>
+            <option value="Cloud Engineer">Cloud Engineer</option>
+            <option value="Database Developer">Database Developer</option>
+            <option value="QA / Software Tester">QA / Software Tester</option>
+            <option value="Embedded Systems Developer">Embedded Systems Developer</option>
+            <option value="IoT Developer">IoT Developer</option>
+            <option value="Blockchain Developer">Blockchain Developer</option>
+            <option value="System Engineer">System Engineer</option>
+            <option value="Cyber Security Specialist">Cyber Security Specialist</option>
+            <option value="Penetration Tester (Ethical Hacker)">Penetration Tester (Ethical Hacker)</option>
+            <option value="System Analyst (SA)">System Analyst (SA)</option>
+            <option value="Technical Project Manager">Technical Project Manager</option>
+            <option value="Product Owner (PO)">Product Owner (PO)</option>
+            <option value="WordPress / CMS Developer">WordPress / CMS Developer</option>
+            <option value="E-commerce Developer (Shopify/Magento)">E-commerce Developer (Shopify/Magento)</option>
+            <option value="Site Reliability Engineer (SRE)">Site Reliability Engineer (SRE)</option>
+            <option value="AR / VR Developer">AR / VR Developer</option>
           </select>
           {/* <select value={selectedProvince} onChange={(e) => setSelectedProvince(e.target.value)} className="w-full md:flex-[1] bg-white rounded-full px-4 py-3 text-gray-800 focus:outline-none">
             <option value="">จังหวัด</option>
@@ -139,15 +161,44 @@ const PostJobModal = ({ onClose }) => {
               options={[
                 { value: "Full Stack Developer", label: "Full Stack Developer" },
                 { value: "Frontend Specialist", label: "Frontend Specialist" },
+                { value: "Backend Engineer", label: "Backend Engineer" },
                 { value: "Mobile Developer", label: "Mobile Developer" },
+                { value: "Mobile Application Developer", label: "Mobile Application Developer" },
                 { value: "DevOps & Cloud", label: "DevOps & Cloud" },
                 { value: "UI/UX Designer", label: "UI/UX Designer" },
+                { value: "Software Developer / Software Engineer", label: "Software Developer / Software Engineer" },
+                { value: "Game Developer", label: "Game Developer" },
+                { value: "Data Developer / Data Engineer", label: "Data Developer / Data Engineer" },
+                { value: "AI / Machine Learning Developer", label: "AI / Machine Learning Developer" },
+                { value: "DevOps Engineer", label: "DevOps Engineer" },
+                { value: "Cloud Engineer", label: "Cloud Engineer" },
+                { value: "Database Developer", label: "Database Developer" },
+                { value: "QA / Software Tester", label: "QA / Software Tester" },
+                { value: "Embedded Systems Developer", label: "Embedded Systems Developer" },
+                { value: "IoT Developer", label: "IoT Developer" },
+                { value: "Blockchain Developer", label: "Blockchain Developer" },
+                { value: "System Engineer", label: "System Engineer" },
+                { value: "Cyber Security Specialist", label: "Cyber Security Specialist" },
+                { value: "Penetration Tester (Ethical Hacker)", label: "Penetration Tester (Ethical Hacker)" },
+                { value: "System Analyst (SA)", label: "System Analyst (SA)" },
+                { value: "Technical Project Manager", label: "Technical Project Manager" },
+                { value: "Product Owner (PO)", label: "Product Owner (PO)" },
+                { value: "WordPress / CMS Developer", label: "WordPress / CMS Developer" },
+                { value: "E-commerce Developer (Shopify/Magento)", label: "E-commerce Developer (Shopify/Magento)" },
+                { value: "Site Reliability Engineer (SRE)", label: "Site Reliability Engineer (SRE)" },
+                { value: "AR / VR Developer", label: "AR / VR Developer" }
               ]}
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input label="ประเภทธุรกิจ" name="businessType" value={form.businessType} onChange={handleChange} placeholder="เช่น Startup / Company" error={errors.businessType} />
-            <Input type="number" label="เรท / งบประมาณ (บาท)" name="rate" value={form.rate} onChange={handleChange} placeholder="เช่น 30000" error={errors.rate} />
+            <Input type="text" label="เรท / งบประมาณ (บาท)"  name="rate"value={form.rate ? Number(form.rate).toLocaleString() : ''} onChange={(e) => {
+                const rawValue = e.target.value.replace(/,/g, '');
+                    if (!isNaN(rawValue)) {
+                      handleChange({ target: { name: "rate", value: rawValue } });
+                    }}} 
+                  placeholder="เช่น 30,000" 
+              error={errors.rate} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input type="date" label="ส่งมอบงานภายใน" name="deadline" value={form.deadline} onChange={handleChange} min={today} error={errors.deadline} />

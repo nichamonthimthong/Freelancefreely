@@ -191,7 +191,7 @@ export default function RegisterPage() {
     if (!formData.prefix) e.prefix = "เลือกคำนำหน้า"
     if (!formData.firstName) e.firstName = "กรอกชื่อ"
     if (!formData.lastName) e.lastName = "กรอกนามสกุล"
-    if (!formData.displayName) e.name = "กรอกชื่อโปรไฟล์"
+    if (!formData.name) e.name = "กรอกชื่อโปรไฟล์"
     
     if (!formData.birthDate) e.birthDate = "เลือกวันเกิด"
     else if (!isAge18Plus(formData.birthDate)) e.birthDate = "ต้องมีอายุอย่างน้อย 18 ปี"
@@ -293,7 +293,7 @@ export default function RegisterPage() {
             <Input label="ชื่อ" name="firstName" value={formData.firstName} onChange={handleChange} icon={User} error={errors.firstName} />
             <Input label="นามสกุล" name="lastName" value={formData.lastName} onChange={handleChange} icon={User} error={errors.lastName} />
           </div>
-          <Input label="ชื่อผู้ใช้" name="displayName" value={formData.displayName} onChange={handleChange} icon={Tag} error={errors.displayName} placeholder="เช่น ชื่อเล่น หรือ นามแฝง"/>
+          <Input label="ชื่อผู้ใช้" name="name" value={formData.name} onChange={handleChange} icon={Tag} error={errors.name} placeholder="เช่น ชื่อเล่น หรือ นามแฝง"/>
 
           <Input label="วันเกิด" type="date" name="birthDate" value={formData.birthDate} onChange={handleChange} max={maxDateStr} error={errors.birthDate} />
 

@@ -26,12 +26,6 @@ const Settings = () => {
     confirmPassword: ""
   });
 
-  // State สำหรับ Notifications (Mock ไว้ก่อน หรือจะเก็บลง DB ก็ได้)
-  // const [notifications, setNotifications] = useState({
-  //   email: true,
-  //   push: false,
-  //   jobAlerts: true
-  // });
 
   const tabs = [
     // { id: "notifications", label: "การแจ้งเตือน", icon: Bell },
@@ -71,10 +65,10 @@ const Settings = () => {
     try {
       // ส่งข้อมูลไป update
       await api.put("/users", userData, getAuthHeader());
-      alert("บันทึกข้อมูลเรียบร้อยแล้ว");
+      Swal.fire("บันทึกเรียบร้อบ", "ข้อมูลของคุณถูกบันทึกเรียบร้อย", "success")
     } catch (err) {
       console.error(err);
-      alert(err.response?.data?.message || "เกิดข้อผิดพลาดในการบันทึก");
+      Swal.fire("เกิดข้อผิดพลาด!", err.response?.data?.message || "เกิดข้อผิดพลาดในการบันทึก", "error")
     } finally {
       setLoading(false);
     }
@@ -83,11 +77,11 @@ const Settings = () => {
   // 3. Handle Change Password
   const handleChangePassword = async () => {
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      alert("รหัสผ่านใหม่ไม่ตรงกัน");
+      Swal.fire("เกิดข้อผิดพลาด!", "รหัสผ่านใหม่ไม่ตรงกัน", "error")
       return;
     }
     if (passwordData.newPassword.length < 6) {
-        alert("รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร");
+        Swal.fire("เกิดข้อผิดพลาด!", "รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร", "error")
         return;
     }
 
@@ -97,11 +91,11 @@ const Settings = () => {
         currentPassword: passwordData.currentPassword,
         newPassword: passwordData.newPassword
       }, getAuthHeader());
-      alert("เปลี่ยนรหัสผ่านสำเร็จ");
+      Swal.fire("success", "เปลี่ยนรหัสผ่านสำเร็จ", "success")
       setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
     } catch (err) {
       console.error(err);
-      alert(err.response?.data?.message || "รหัสผ่านเดิมไม่ถูกต้อง");
+      Swal.fire("เกิดข้อผิดพลาด!", err.response?.data?.message || "รหัสผ่านเดิมไม่ถูกต้อง", "error")
     } finally {
       setLoading(false);
     }

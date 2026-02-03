@@ -4,6 +4,7 @@ import { Star, DollarSign, Clock, User, Calendar, Briefcase } from "lucide-react
 import api from "../api/axios"
 import { FormatDate, formatPrice } from "../utils/Format"
 import { Edit, Trash2, Eye, EyeOff } from "lucide-react"
+import Swal from "sweetalert2"
 
 
 export const JobCard = ({ job }) => {
@@ -118,7 +119,7 @@ export const FreelancerCard = ({ freelancer, isOwner = false, onEdit, onRefresh 
         await api.delete(`/freelancers/${freelancer._id}`);
         onRefresh && onRefresh(); // รีโหลดหน้า
     } catch (err) {
-        alert("ลบไม่สำเร็จ");
+        Swal.fire("เกิดข้อผิดพลาด!", "ลบไม่สำเร็จ", "error")
     }
   }
 
@@ -319,7 +320,7 @@ export const ApplicantCard = ({ applicant, canAccept, jobId, onAccept }) => {
       await api.post(`/jobs/${jobId}/accept/${applicant.user}`)
       if (onAccept) onAccept()
     } catch (err) {
-      alert("เกิดข้อผิดพลาดในการจ้างงาน")
+      Swal.fire("เกิดข้อผิดพลาด!", "เกิดข้อผิดพลาดในการจ้างงาน", "error")
       console.error(err)
     }
   }

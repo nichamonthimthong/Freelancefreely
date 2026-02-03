@@ -5,6 +5,7 @@ import { collection, query, where, onSnapshot, orderBy, addDoc, serverTimestamp,
 import { ArrowLeft, Send, Search, Image as ImageIcon, Smile, X, CheckCheck } from "lucide-react" // เพิ่ม CheckCheck
 import imageCompression from "browser-image-compression"
 import axios from "axios"
+import Swal from "sweetalert2"
 
 const formatTime = (timestamp) => {
   if (!timestamp) return ""
@@ -59,7 +60,7 @@ const Chat = () => {
   const handleFileSelect = (e) => {
     const file = e.target.files[0]
     if (!file) return
-    if (file.size > 3 * 1024 * 1024) return alert("ไฟล์มีขนาดใหญ่เกิน 3MB")
+    if (file.size > 3 * 1024 * 1024) return Swal.fire("เกิดข้อผิดพลาด!", "ไฟล์มีขนาดใหญ่เกิน 3MB", "error")
     const objectUrl = URL.createObjectURL(file)
     setPreviewUrl(objectUrl)
     setSelectedFile(file)

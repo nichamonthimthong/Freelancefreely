@@ -8,6 +8,7 @@ import { FormatDate, formatRelativeTime } from "../utils/Format"
 import ReviewModal from "../Components/ReviewModal"
 import Input from "../Components/Input"
 import { useStartChat } from "../hooks/useStartChat"
+import Swal from "sweetalert2"
 
 const ApplyModal = ({ jobId, onClose, onSuccess }) => {
   const [form, setForm] = useState({ message: "" })
@@ -39,7 +40,7 @@ const ApplyModal = ({ jobId, onClose, onSuccess }) => {
       onClose()
     } catch (err) {
       console.error(err)
-      alert("เกิดข้อผิดพลาดในการส่งข้อเสนอ")
+      Swal.fire("เกิดข้อผิดพลาด!", "เกิดข้อผิดพลาดในการส่งข้อเสนอ", "error")
     } finally {
       setLoading(false)
     }
@@ -101,11 +102,11 @@ const JobDetail = () => {
 
     try {
       await api.patch(`/jobs/offer/${id}/respond`, { action })
-      alert(action === "accept" ? "รับงานเรียบร้อย 🎉" : "ปฏิเสธข้อเสนอแล้ว")
+      Swal.fire(action === "accept" ? "รับงานเรียบร้อย 🎉" : "ปฏิเสธข้อเสนอแล้ว", action === "accept" ? "คุณได้รับข้อเสนอนี้เรียบร้อย" : "คุณได้ปฏิเสธข้อเสนอนี้เรียบร้อย", action === "accept" ? "success" : "error")
       fetchJob()
     } catch (err) {
       console.error(err)
-      alert("ไม่สามารถตอบข้อเสนอได้")
+      Swal.fire("เกิดข้อผิดพลาด!", "ไม่สามารถตอบข้อเสนอได้", "error")
     }
   }
 
@@ -116,7 +117,7 @@ const JobDetail = () => {
   const handleDeleteJob = async () => {
     if (!confirm("ต้องการลบประกาศนี้หรือไม่?")) return
     await api.delete(`/jobs/${id}`)
-    alert("ลบประกาศเรียบร้อย")
+    Swal.fire("success", "ลบประกาศเรียบร้อย", "success")
     navigate("/jobboard")
   }
 

@@ -3,6 +3,7 @@ import { Search, MapPin, Briefcase, Filter, DollarSign, Clock, ChevronDown, Bell
 import api from "../api/axios"
 import { JobCard } from "../Components/Card"
 import Input from "../Components/Input"
+import Swal from "sweetalert2"
 
 const HeroSection = ({ searchKeyword, setSearchKeyword, selectedType, setSelectedType, selectedCategory, setSelectedCategory, selectedProvince, setSelectedProvince, onSearch, onReset }) => (
   <div className="relative bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white overflow-hidden">
@@ -114,10 +115,10 @@ const PostJobModal = ({ onClose }) => {
 
     try {
       await api.post("/jobs", form)
-      alert("ประกาศงานสำเร็จ 🎉")
+      Swal.fire("success!", "ส่งข้อเสนอเรียบร้อย 🎉", "success")
       onClose()
     } catch (err) {
-      alert("เกิดข้อผิดพลาด")
+      Swal.fire("เกิดข้อผิดพลาด!", "เกิดข้อผิดพลาดไม่สามารถsubmitได้", "error")
       console.error(err)
     }
   }

@@ -16,6 +16,7 @@ import api from "../api/axios"
 import BackButton from "../Components/BackButton"
 import { FreelancerCard, JobCard, ReviewCard, SectionCard } from "../Components/Card"
 import CreateFreelancerProfileModal from "../Components/CreateFreelancerProfile"
+import Swal from "sweetalert2"
 
 // ==========================================
 // 1. ฟังก์ชัน Utility สำหรับย่อรูปภาพ (วางไว้นอก Component)
@@ -289,7 +290,7 @@ const ReportUserModal = ({ isOpen, onClose, targetUser, targetId }) => {
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files)
     if (files.length + images.length > 5) {
-      alert("อัปโหลดได้สูงสุด 5 รูป")
+      Swal.fire("เกิดข้อผิดพลาด!", "อัปโหลดได้สูงสุด 5 รูป", "error")
       return
     }
     setImages([...images, ...files])
@@ -331,12 +332,11 @@ const ReportUserModal = ({ isOpen, onClose, targetUser, targetId }) => {
        timeout: 30000,
       })
 
-      alert("ส่งรายงานเรียบร้อยแล้ว")
+      Swal.fire("success", "ส่งรายงานเรียบร้อยแล้ว", "success")
       onClose()
     } catch (err) {
       console.error(err)
-      const msg = err.response?.data?.message || "เกิดข้อผิดพลาด"
-      alert(msg)
+      Swal.fire("เกิดข้อผิดพลาด!", err.response?.data?.message || "เกิดข้อผิดพลาด", "error")
     } finally {
       setIsSubmitting(false)
     }

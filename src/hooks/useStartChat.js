@@ -1,6 +1,7 @@
 import { db } from "../firebase"
 import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, updateDoc } from "firebase/firestore"
 import { useNavigate } from "react-router-dom"
+import Swal from "sweetalert2"
 
 export const useStartChat = () => {
   const navigate = useNavigate()
@@ -15,7 +16,7 @@ export const useStartChat = () => {
     }
 
     if (currentUserId === targetUserId) {
-      return alert("ไม่สามารถแชทกับตัวเองได้")
+      Swal.fire("เกิดข้อผิดพลาด!", "ไม่สามารถแชทกับตัวเองได้", "error")
     }
     const chatBasePath = currentUser.role === "admin" ? "/admin/chat" : "/chat"
     

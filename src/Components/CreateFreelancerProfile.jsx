@@ -2,6 +2,7 @@ import { useState } from "react"
 import { X, Trash2 } from "lucide-react"
 import api from "../api/axios"
 import Input from "../Components/Input"
+import Swal from "sweetalert2"
 
 // เพิ่ม props: initialData (สำหรับแก้ไข), isEdit (บอกสถานะ)
 const FreelancerProfileModal = ({ onClose, onSuccess, initialData = null, isEdit = false }) => {
@@ -25,7 +26,7 @@ const FreelancerProfileModal = ({ onClose, onSuccess, initialData = null, isEdit
     const totalImages = existingBanners.length + newBannerFiles.length + files.length
 
     if (totalImages > 5) {
-      alert("รวมแล้วอัปโหลดได้สูงสุด 5 รูป")
+      Swal.fire("เกิดข้อผิดพลาด!", "รวมแล้วอัปโหลดได้สูงสุด 5 รูป", "error")
       return
     }
 
@@ -52,7 +53,7 @@ const FreelancerProfileModal = ({ onClose, onSuccess, initialData = null, isEdit
 
   const submit = async () => {
     if (!title || !description || !category || !rate) {
-      alert("กรุณากรอกข้อมูลให้ครบ")
+      Swal.fire("เกิดข้อผิดพลาด!", "กรุณากรอกข้อมูลให้ครบ", "error")
       return
     }
 
@@ -88,7 +89,7 @@ const FreelancerProfileModal = ({ onClose, onSuccess, initialData = null, isEdit
       onClose()
     } catch (err) {
       console.error(err)
-      alert(err.response?.data?.message || "ทำรายการไม่สำเร็จ")
+      Swal.fire("เกิดข้อผิดพลาด!", err.response?.data?.message || "ทำรายการไม่สำเร็จ", "error")
     }
   }
 

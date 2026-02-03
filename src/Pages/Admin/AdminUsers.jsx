@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { Search, CheckCircle, Ban, Loader2, Eye, X, Mail, Phone, Calendar, ShieldAlert, MessageCircle } from "lucide-react"
 import api from "../../api/axios"
 import { useStartChat } from "../../hooks/useStartChat"
+import Swal from "sweetalert2"
 
 // ==============================
 // 1. Modal แสดงรายละเอียดผู้ใช้
@@ -121,7 +122,7 @@ const AdminUsers = () => {
         setSelectedUser({ ...selectedUser, isBanned: res.data.data.isBanned })
       }
     } catch (err) {
-      alert("เกิดข้อผิดพลาดในการอัปเดตสถานะ")
+      Swal.fire("เกิดข้อผิดพลาด!", "เกิดข้อผิดพลาดในการอัปเดตสถานะ", "error")
       console.error(err)
     }
   }

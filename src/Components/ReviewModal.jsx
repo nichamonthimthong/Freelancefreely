@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react"
 import api from "../api/axios"
+import Swal from "sweetalert2"
 
 // Icon ดาว (ปรับลดขนาด default เป็น w-5 h-5)
 const StarIcon = ({ filled, onClick, size = "w-5 h-5" }) => (
@@ -59,7 +60,7 @@ const ReviewModal = ({ jobId, freelancerId, onClose, onSuccess }) => {
       onSuccess()
       onClose()
     } catch (err) {
-      alert(err.response?.data?.message || "เกิดข้อผิดพลาดในการบันทึกรีวิว")
+      Swal.fire("เกิดข้อผิดพลาด!", err.response?.data?.message || "เกิดข้อผิดพลาดในการบันทึกรีวิว", "error")
     } finally {
       setLoading(false)
     }
@@ -87,7 +88,6 @@ const ReviewModal = ({ jobId, freelancerId, onClose, onSuccess }) => {
 
         {/* Content */}
         <div className="p-5">
-          
           {/* Grid Layout: 2 Columns บนหน้าจอส่วนใหญ่ (ใช้ min-[400px] เพื่อกันจอเล็กจิ๋วแตก) */}
           <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-x-4 gap-y-4 mb-5">
             {ratingCategories.map((cat) => (

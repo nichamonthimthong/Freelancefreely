@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { AlertTriangle, Clock, CheckCircle2, XCircle, Eye, Loader2, Image as ImageIcon, Search } from "lucide-react"
 import api from "../../api/axios"
+import Swal from "sweetalert2";
 
 // =======================
 // Modal สำหรับดูรายละเอียด (ใช้ร่วมกัน)
@@ -97,7 +98,8 @@ const AdminReportPage = ({ isHistory }) => {
         // ถ้าเป็น Resolved อาจจะมีการ update user data (count) เราอาจจะ fetch ใหม่ หรือปล่อยไว้ก่อน
         if(newStatus === 'resolved') fetchReports(); // Fetch ใหม่เพื่อให้เห็น count อัปเดต
     } catch (err) {
-       alert("Update failed")
+
+       Swal.fire("Update failed!", "เกิดข้อผิดพลาดไม่สามารถอัพเดตได้", "error")
     }
   }
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Mail, Phone, MapPin, Calendar, Edit2, Save, X, User } from "lucide-react"
 import api from "../../api/axios"
 import { FormatDate } from "../../utils/Format"
+import Swal from "sweetalert2"
 
 const inputBase = "w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
 
@@ -63,10 +64,10 @@ const AdminProfile = () => {
       setOriginalData(res.data)
       setAvatarFile(null)
       setIsEditing(false)
-      alert("บันทึกข้อมูลเรียบร้อย")
+      Swal.fire("บันทึกเรียบร้อย", "ข้อมูลของคุณถูกบันทึกแล้ว", "success")
     } catch (err) {
       console.error("Update failed:", err)
-      alert("เกิดข้อผิดพลาดในการบันทึก")
+      Swal.fire("เกิดข้อผิดพลาด!", "เกิดข้อผิดพลาดในการบันทึก", "error")
     }
   }
 

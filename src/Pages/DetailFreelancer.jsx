@@ -7,6 +7,7 @@ import { ReviewCard } from "../Components/Card"
 import Input from "../Components/Input"
 import { useStartChat } from "../hooks/useStartChat"
 import { formatRelativeTime } from "../utils/Format"
+import Swal from "sweetalert2"
 
 const CreateOfferModal = ({ freelancerId, onClose }) => {
   const [errors, setErrors] = useState({})
@@ -38,7 +39,7 @@ const CreateOfferModal = ({ freelancerId, onClose }) => {
 
   const handleSubmit = async () => {
     if (!freelancerId) {
-      alert("ไม่พบข้อมูลฟรีแลนซ์")
+      Swal.fire("เกิดข้อผิดพลาด!", "ไม่พบข้อมูลฟรีแลนซ์", "error")
       return
     }
     if (!validateForm()) return
@@ -50,11 +51,11 @@ const CreateOfferModal = ({ freelancerId, onClose }) => {
         rate: form.rate,
         deadline: form.deadline,
       })
-      alert("ส่งข้อเสนอเรียบร้อย 🎉")
+      Swal.fire("success!", "ส่งข้อเสนอเรียบร้อย 🎉", "error")
       onClose()
     } catch (err) {
       console.error(err)
-      alert("ส่งข้อเสนอไม่สำเร็จ")
+      Swal.fire("เกิดข้อผิดพลาด!", "ส่งข้อเสนอไม่สำเร็จ", "error")
     }
   }
 

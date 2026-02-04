@@ -124,7 +124,7 @@ const JobDetail = () => {
 
   return (
     <div className="flex flex-col flex-1 min-h-screen bg-slate-50">
-      <main className="px-4 sm:px-6 lg:px-8 py-12 mx-4 md:mx-20">
+      <main className="px-4 sm:px-6 lg:px-8 py-12 md:mx-20">
         <BackButton />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

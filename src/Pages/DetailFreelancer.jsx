@@ -133,12 +133,12 @@ const DetailFreelancer = () => {
   const isOwner = currentUser && freelancers && (freelancers.user?._id === currentUser.id || freelancers.user === currentUser.id)
 
   return (
-    <div className="min-h-screen flex flex-1 bg-slate-50">
-      <main className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 pb-12 md:mx-25 max-w-7xl">
+    <div className="min-h-screen flex flex-1 bg-slate-50 overflow-hidden px-4">
+      <main className="flex-1 flex flex-col sm:px-6 lg:px-8 pt-5 pb-12 md:mx-25 max-w-7xl overflow-hidden">
         <BackButton />
 
         {/* Image Banner */}
-        <div className="bg-white rounded-3xl border border-gray-100 p-2 sm:p-4 mb-8 lg:px-40">
+        <div className="flex-1 flex flex-col bg-white rounded-3xl border border-gray-100 p-2 sm:p-4 mb-8 lg:px-40 overflow-hidden">
           <div className="relative aspect-video overflow-hidden rounded-2xl group">
             <img src={freelancers?.banners?.[currentIndex]?.url} alt="banner" className="w-full h-full object-cover cursor-pointer" onClick={() => setOpenPreview(true)} />
 
@@ -157,7 +157,7 @@ const DetailFreelancer = () => {
 
           {/* Thumbnails */}
           {freelancers?.banners?.length > 1 && (
-            <div className="flex gap-3 mt-4 justify-center overflow-x-auto py-2">
+            <div className="flex flex-1 gap-3 mt-4 justify-center overflow-x-auto scrollbar-hide py-2 mx-2">
               {freelancers?.banners.map((img, index) => (
                 <button key={index} onClick={() => setCurrentIndex(index)} className={`w-20 h-12 shrink-0 rounded-lg overflow-hidden border-2 transition ${currentIndex === index ? "border-indigo-600" : "border-transparent opacity-60 hover:opacity-100"}`}>
                   <img src={img?.url} className="w-full h-full object-cover" />

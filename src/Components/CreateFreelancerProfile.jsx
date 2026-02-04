@@ -114,11 +114,33 @@ const FreelancerProfileModal = ({ onClose, onSuccess, initialData = null, isEdit
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               options={[
-                { label: "เลือกหมวดหมู่", value: "" },
                 { label: "Full Stack Developer", value: "Full Stack Developer" },
                 { label: "Frontend Specialist", value: "Frontend Specialist" },
                 { label: "Mobile Developer", value: "Mobile Developer" },
-                // ...
+                { label: "DevOps & Cloud", value: "DevOps & Cloud" },
+                { label: "UI/UX Designer", value: "UI/UX Designer" },
+                { label: "Mobile Application Developer", value: "UI/UX DesignerMobile Application Developer" },
+                { label: "Software Developer / Software Engineer", value: "Software Developer / Software Engineer" },
+                { label: "Game Developer", value: "Game Developer" },
+                { label: "Data Developer / Data Engineer", value: "Data Developer / Data Engineer" },
+                { label: "AI / Machine Learning Developer", value: "AI / Machine Learning Developer" },
+                { label: "DevOps Engineer", value: "DevOps Engineer" },
+                { label: "Cloud Engineer", value: "Cloud Engineer" },
+                { label: "Database Developer", value: "Database Developer" },
+                { label: "QA / Software Tester", value: "QA / Software Tester" },
+                { label: "Embedded Systems Developer", value: "Embedded Systems Developer" },
+                { label: "IoT Developer", value: "IoT Developer" },
+                { label: "Blockchain Developer", value: "Blockchain Developer" },
+                { label: "System Engineer", value: "System Engineer" },
+                { label: "Cyber Security Specialist", value: "Cyber Security Specialist" },
+                { label: "Penetration Tester (Ethical Hacker)", value: "Penetration Tester (Ethical Hacker)" },
+                { label: "System Analyst (SA)", value: "System Analyst (SA)" },
+                { label: "Technical Project Manager", value: "Technical Project Manager" },
+                { label: "Product Owner (PO)", value: "Product Owner (PO)" },
+                { label: "WordPress / CMS Developer", value: "WordPress / CMS Developer" },
+                { label: "E-commerce Developer (Shopify/Magento)", value: "E-commerce Developer (Shopify/Magento)" },
+                { label: "Site Reliability Engineer (SRE)", value: "Site Reliability Engineer (SRE)" },
+                { label: "AR / VR Developer", value: "AR / VR Developer" },
               ]}
             />
             <Input type="number" label="ราคาเริ่มต้น" value={rate} onChange={(e) => setRate(e.target.value)} />

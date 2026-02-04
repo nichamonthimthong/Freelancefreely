@@ -221,9 +221,9 @@ const Profile = () => {
                       <>
                         <div className="flex justify-between">
                           <div className="text-sm sm:text-lg flex gap-2 my-2">
-                            <p>โปรไฟล์ของ {profileData.name} </p>
+                            <p>งานของ {profileData.name} </p>
                             <p className="text-indigo-600">{freelanceprofile.length}</p>
-                            <p>โปรไฟล์ </p>
+                            <p>งาน </p>
                           </div>
                         </div>
                         <div className="flex-1 my-20">

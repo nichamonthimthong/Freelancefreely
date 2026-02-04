@@ -113,7 +113,8 @@ export const FreelancerCard = ({ freelancer, isOwner = false, onEdit, onRefresh 
   
   const handleDelete = async (e) => {
     e.stopPropagation(); // ไม่ให้กดทะลุไปหน้ารายละเอียด
-    if (!window.confirm("คุณแน่ใจหรือไม่ที่จะลบงานนี้? รูปภาพทั้งหมดจะถูกลบด้วย")) return;
+    // if (!window.confirm(" รูปภาพทั้งหมดจะถูกลบด้วย")) return;
+    if (!(await Swal.fire({ title:"คุณแน่ใจหรือไม่ที่จะลบงานนี้?", text: "รูปภาพทั้งหมดจะถูกลบด้วย", icon: "question", showCancelButton:true, confirmButtonText: "ยืนยัน", cancelButtonText: "ยกเลิก"})).isConfirmed) return
     
     try {
         await api.delete(`/freelancers/${freelancer._id}`);

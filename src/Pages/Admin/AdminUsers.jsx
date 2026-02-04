@@ -108,7 +108,8 @@ const AdminUsers = () => {
   const handleToggleBan = async (id, currentBanStatus, name) => {
     const newStatus = !currentBanStatus
     const action = newStatus ? "ระงับการใช้งาน (แบน)" : "ปลดแบน" // ข้อความสำหรับ Confirm
-    if (!window.confirm(`คุณต้องการ "${action}" ผู้ใช้ ${name} ใช่หรือไม่?`)) return
+    // if (!window.confirm(`คุณต้องการ "${action}" ผู้ใช้ ${name} ใช่หรือไม่?`)) return
+    if (!(await Swal.fire({ title:"ยืนยัน?", text: `คุณต้องการ "${action}" ผู้ใช้ ${name} ใช่หรือไม่?`, icon: "question", showCancelButton:true, confirmButtonText: "ยืนยัน", cancelButtonText: "ยกเลิก"})).isConfirmed) return
 
     try {
       // ส่งค่า newStatus ไปให้ Backend ด้วย

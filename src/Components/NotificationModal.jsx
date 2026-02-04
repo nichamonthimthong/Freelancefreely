@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { db } from "../firebase";
 import { doc, updateDoc, writeBatch, collection, query, where, getDocs, deleteDoc } from "firebase/firestore";
 import { formatRelativeTime } from "../utils/Format"; // ตรวจสอบ path ให้ถูกต้อง
+import Swal from "sweetalert2";
 
 export default function NotificationModal({ notifications, onClose }) {
   const navigate = useNavigate();
@@ -50,12 +51,14 @@ export default function NotificationModal({ notifications, onClose }) {
   // ฟังก์ชันลบแจ้งเตือน
   const handleDelete = async (e, id) => {
     e.stopPropagation(); // หยุดไม่ให้ event คลิกทะลุไป trigger handleItemClick
-    if (window.confirm("ต้องการลบแจ้งเตือนนี้ใช่หรือไม่?")) {
-        try {
-            await deleteDoc(doc(db, "notifications", id));
-        } catch (error) {
-            console.error("Error deleting notification:", error);
-        }
+    if (!(await Swal.fire({ title:"ยืนยันการลบ?", text: "ต้องการลบแจ้งเตือนนี้ใช่หรือไม่?", icon: "warning", showCancelButton:true, confirmButtonText: "ยืนยัน", cancelButtonText: "ยกเลิก"})).isConfirmed) return
+    
+    try {
+      await deleteDoc(doc(db, "notifications", id))
+      Swal.fire("ลบเรียบร้อย", "", "success")
+    } catch (error) {
+      console.error("Error deleting notification:", error)
+      Swal.fire("เกิดข้อผิดพลาด", "ไม่สามารถลบแจ้งเตือนได้", "error")
     }
   };
 

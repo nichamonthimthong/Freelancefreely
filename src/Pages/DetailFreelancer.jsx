@@ -51,7 +51,7 @@ const CreateOfferModal = ({ freelancerId, onClose }) => {
         rate: form.rate,
         deadline: form.deadline,
       })
-      Swal.fire("success!", "ส่งข้อเสนอเรียบร้อย 🎉", "error")
+      Swal.fire("success!", "ส่งข้อเสนอเรียบร้อย 🎉", "success")
       onClose()
     } catch (err) {
       console.error(err)
@@ -134,11 +134,11 @@ const DetailFreelancer = () => {
 
   return (
     <div className="min-h-screen flex flex-1 bg-slate-50">
-      <main className="px-4 sm:px-6 lg:px-8 pt-5 pb-12 mx-4 md:mx-25 w-full max-w-7xl">
+      <main className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 pb-12 md:mx-25 max-w-7xl">
         <BackButton />
 
         {/* Image Banner */}
-        <div className="bg-white rounded-3xl border border-gray-100 p-4 mb-8 lg:px-40">
+        <div className="bg-white rounded-3xl border border-gray-100 p-2 sm:p-4 mb-8 lg:px-40">
           <div className="relative aspect-video overflow-hidden rounded-2xl group">
             <img src={freelancers?.banners?.[currentIndex]?.url} alt="banner" className="w-full h-full object-cover cursor-pointer" onClick={() => setOpenPreview(true)} />
 

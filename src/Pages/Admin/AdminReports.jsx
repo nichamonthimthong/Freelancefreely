@@ -84,11 +84,10 @@ const AdminReportPage = ({ isHistory }) => {
   }, [])
 
   const handleUpdateStatus = async (id, newStatus) => {
-    const confirmMsg = newStatus === 'resolved' 
-      ? "ยืนยันว่าผู้ใช้มีความผิดจริง? (จะมีการนับจำนวนครั้งและอาจนำไปสู่การแบน)"
-      : `ต้องการเปลี่ยนสถานะเป็น ${newStatus} ใช่หรือไม่?`;
+    const confirmMsg = newStatus === 'resolved' ? "ยืนยันว่าผู้ใช้มีความผิดจริง?" : `ต้องการเปลี่ยนสถานะเป็น ${newStatus} ใช่หรือไม่?`;
 
-    if(!window.confirm(confirmMsg)) return;
+   //  if(!window.confirm(confirmMsg)) return;
+    if (!(await Swal.fire({ title:"ยืนยัน?", text: confirmMsg, icon: "warning", showCancelButton:true, confirmButtonText: "ยืนยัน", cancelButtonText: "ยกเลิก"})).isConfirmed) return
 
     try {
         await api.patch(`/reports/${id}`, { status: newStatus })

@@ -93,12 +93,9 @@ const JobDetail = () => {
   }, [id])
 
   const respondOffer = async (action) => {
-    const message =
-    action === "accept"
-      ? "คุณต้องการรับงานนี้ใช่หรือไม่?"
-      : "คุณต้องการปฏิเสธข้อเสนอนี้ใช่หรือไม่?"
-
-  if (!window.confirm(message)) return
+    const titleMsg = action === "accept" ? "รับงานนี้?" : "ปฏิเสธ?"
+    const message = action === "accept" ? "คุณต้องการรับงานนี้ใช่หรือไม่?" : "คุณต้องการปฏิเสธข้อเสนอนี้ใช่หรือไม่?"
+    if (!(await Swal.fire({ title: titleMsg, text: message, icon: "warning", showCancelButton:true, confirmButtonText: "ยืนยัน", cancelButtonText: "ยกเลิก"})).isConfirmed) return
 
     try {
       await api.patch(`/jobs/offer/${id}/respond`, { action })

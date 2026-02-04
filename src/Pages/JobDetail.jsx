@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import api from "../api/axios"
 import BackButton from "../Components/BackButton"
 import { ApplicantCard, ProfileCard, SectionCard } from "../Components/Card"
-import { FormatDate, formatRelativeTime } from "../utils/Format"
+import { FormatDate, formatMoney, formatRelativeTime } from "../utils/Format"
 import ReviewModal from "../Components/ReviewModal"
 import Input from "../Components/Input"
 import { useStartChat } from "../hooks/useStartChat"
@@ -209,7 +209,7 @@ const JobDetail = () => {
             <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
               <div className="flex justify-between p-2 mb-4 ">
                 <p className="text-slate-800 text-xl font-semibold">งบประมาณ</p>
-                <span className="text-2xl font-extrabold text-indigo-600">฿{job?.rate}</span>
+                <span className="text-2xl font-extrabold text-indigo-600">฿{formatMoney(job?.rate)}</span>
               </div>
               {job.isOwner && (
                 <div className="grid grid-cols-2 gap-3">

@@ -54,3 +54,5 @@ export function formatRelativeTime(dateString) {
 export function formatPrice(price) {
     return new Intl.NumberFormat("th-TH").format(price)
   }
+
+export function formatMoney(amount) { return Number(amount).toLocaleString("th-TH")}

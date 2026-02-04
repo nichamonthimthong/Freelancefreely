@@ -2,13 +2,12 @@ import React, { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { Star, DollarSign, Clock, User, Calendar, Briefcase } from "lucide-react"
 import api from "../api/axios"
-import { FormatDate, formatPrice } from "../utils/Format"
+import { FormatDate, formatMoney, formatPrice } from "../utils/Format"
 import { Edit, Trash2, Eye, EyeOff } from "lucide-react"
 import Swal from "sweetalert2"
 
 
 export const JobCard = ({ job }) => {
-  const formatMoney = (amount) => Number(amount).toLocaleString("th-TH")
 
   const formatDate = (dateString) => {
     if (!dateString) return "-"

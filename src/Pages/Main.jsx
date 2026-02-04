@@ -48,7 +48,7 @@ const FilterSection = ({ selectedCategories, onCategoryChange, onClearFilters, o
       </div>
 
       {/* Categories */}
-      <div className="mb-8">
+      <div className="mb-8 h-[400px] overflow-y-auto">
         <h4 className="text-base font-semibold text-slate-900 mb-4">ทักษะ/ความเชี่ยวชาญ</h4>
         <ul className="space-y-3">
           {freelancerCategories.map((cat, idx) => (
@@ -57,7 +57,7 @@ const FilterSection = ({ selectedCategories, onCategoryChange, onClearFilters, o
                 <input type="checkbox" checked={selectedCategories.includes(cat.name)} onChange={() => onCategoryChange(cat.name)} className="w-5 h-5 rounded-md border-gray-300 text-indigo-600 focus:ring-indigo-500 transition-shadow shadow-sm checked:shadow-indigo-300" />
                 <span className="text-slate-700 text-sm group-hover:text-indigo-600 transition-colors font-medium">{cat.name}</span>
               </label>
-              <span className="text-xs text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full font-semibold">{cat.count}</span>
+              {/* <span className="text-xs text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full font-semibold">{cat.count}</span> */}
             </li>
           ))}
         </ul>

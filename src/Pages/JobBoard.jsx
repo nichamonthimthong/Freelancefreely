@@ -13,7 +13,7 @@ const HeroSection = ({ searchKeyword, setSearchKeyword, selectedType, setSelecte
     </div>
     <div className="relative max-w-7xl mx-2 sm:mx-16 px-4 sm:px-6 lg:px-24 py-16">
       <h1 className="text-2xl sm:text-3xl md:text-5xl font-extrabold mb-3">ค้นหาประกาศงาน</h1>
-      <p className="text-slate-300 mb-8 text-xs sm:text-sm md:text-base">ผู้ว่าจ้างโพสต์งานเพื่อหาคนที่ใช่ ฟรีแลนซ์เลือกงานที่สนใจ</p>
+      <p className="text-slate-300 mb-8 text-sm sm:text-sm md:text-base">ผู้ว่าจ้างโพสต์งานเพื่อหาคนที่ใช่ ฟรีแลนซ์เลือกงานที่สนใจ</p>
       <div className="bg-gradient-to-r from-indigo-600 to-cyan-500 p-[2px] rounded-3xl shadow-2xl ">
         <div className="bg-transparent rounded-3xl flex flex-col md:flex-row gap-3 p-3">
           {/* <input value={searchKeyword} onChange={(e) => setSearchKeyword(e.target.value)} className="w-full md:flex-[3] bg-white rounded-full px-4 py-3 text-gray-800 focus:outline-none" placeholder="ค้นหางาน..." /> */}

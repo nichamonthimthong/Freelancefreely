@@ -82,7 +82,9 @@ export const JobCard = ({ job }) => {
           {/* Right: Price */}
           <div className="text-right shrink-0">
             <div className="flex items-center justify-end gap-0.5 text-emerald-600 font-bold text-base sm:text-lg">
-              <DollarSign size={16} strokeWidth={2.5} className="sm:w-[18px] sm:h-[18px]" />
+              {/* <DollarSign size={16} strokeWidth={2.5} className="sm:w-[18px] sm:h-[18px]" /> */}
+             
+              <span className="">฿</span>
               {formatMoney(job.rate)}
             </div>
             <span className="text-[10px] text-slate-400 block -mt-1">บาท</span>

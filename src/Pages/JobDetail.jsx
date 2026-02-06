@@ -194,7 +194,7 @@ const JobDetail = () => {
                   <p className="px-1 text-sm">{formatRelativeTime(job?.endPost)}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-600">
+              {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-600">
                 <div className="flex flex-col">
                   <p className="p-1 text-black">หมวดหมู่งาน: </p>
                   <p className="px-1">{job?.category}</p>
@@ -203,7 +203,7 @@ const JobDetail = () => {
                   <p className="p-1 text-black">ลักษณะการจ้าง: </p>
                   <p className="px-1">{job?.type}</p>
                 </div>
-              </div>
+              </div> */}
             </SectionCard>
 
             <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
